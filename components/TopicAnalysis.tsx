@@ -27,7 +27,7 @@ export default function TopicAnalysis({ projectId, examType, isSecondary }: Prop
     return (
       <div className="p-4">
         <EmptyState icon={<BarChart3 size={22} />} title="No topic analysis yet">
-          Import a question bank from PastQ. Akili works out which topics come up most and which ones look overdue.
+          Import a question bank from PastQ. Edvance works out which topics come up most and which ones look overdue.
         </EmptyState>
       </div>
     );

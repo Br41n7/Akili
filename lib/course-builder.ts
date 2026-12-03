@@ -170,9 +170,9 @@ export function applyBudget(sources: Source[], budget: number): { sources: Sourc
 /** Plain-words summary shown before building and after. */
 export function coverageNotice(c: Coverage, opts: { upgradePages?: number } = {}): string {
   if (!c.totalChars) return 'Add a document or note in Materials first.';
-  if (!c.truncated) return `Akili will read all of your selected material (about ${pagesOf(c.totalChars)} page${pagesOf(c.totalChars) === 1 ? '' : 's'}).`;
+  if (!c.truncated) return `Edvance will read all of your selected material (about ${pagesOf(c.totalChars)} page${pagesOf(c.totalChars) === 1 ? '' : 's'}).`;
   const cut = c.items.filter(i => i.usedChars < i.chars).slice(0, 3).map(i => i.name);
-  return `Your selected material is about ${pagesOf(c.totalChars)} pages, and on this plan Akili reads about ${pagesOf(c.usedChars)}: only the beginning of ${cut.join(', ')}${c.items.filter(i => i.usedChars < i.chars).length > 3 ? ' and others' : ''}. The rest is not used. Choose fewer files to read them in full${opts.upgradePages ? `, or use a paid plan, which reads about ${opts.upgradePages} pages` : ''}.`;
+  return `Your selected material is about ${pagesOf(c.totalChars)} pages, and on this plan Edvance reads about ${pagesOf(c.usedChars)}: only the beginning of ${cut.join(', ')}${c.items.filter(i => i.usedChars < i.chars).length > 3 ? ' and others' : ''}. The rest is not used. Choose fewer files to read them in full${opts.upgradePages ? `, or use a paid plan, which reads about ${opts.upgradePages} pages` : ''}.`;
 }
 
 /** Deep courses are the largest request, so they are a paid feature. */

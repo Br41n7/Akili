@@ -1,3 +1,4 @@
+import { homeGroups } from '@/lib/features';
 // Pure helpers for the project Home: which first steps are done, what to suggest next, and the live line on a tile.
 export type GuideTab = 'materials' | 'course' | 'quiz' | 'exam';
 export interface GuideState { materials: number; course: boolean; quiz: boolean; exam: boolean }
@@ -21,13 +22,8 @@ export function nextStep(s: GuideState): GuideStep | null {
   return steps.find(x => !x.done) || null;
 }
 
-/** The grid, in order. Every tab id here must exist in the project page. */
-export const HOME_GROUPS: Array<{ id: 'learn' | 'practise' | 'help' | 'track'; tabs: string[] }> = [
-  { id: 'learn', tabs: ['materials', 'course', 'study', 'ask'] },
-  { id: 'practise', tabs: ['quiz', 'exam', 'flashcards'] },
-  { id: 'help', tabs: ['help', 'snap'] },
-  { id: 'track', tabs: ['plan', 'progress', 'analysis', 'research'] },
-];
+/** The grid, built from the one feature list (lib/features.ts). */
+export const HOME_GROUPS = homeGroups();
 export const HOME_TAB_IDS = HOME_GROUPS.flatMap(g => g.tabs);
 
 /** Whole days from today to an exam date (YYYY-MM-DD), or null when absent, invalid or already past. */

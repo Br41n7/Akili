@@ -52,7 +52,7 @@ export function shouldConsiderVisual(text: string): GateResult {
 // ── Prompts ─────────────────────────────────────────────────────────────────
 
 // Must stay under the route's 4000-character systemInstruction limit.
-export const PLANNER_SYSTEM = `You are Akili's educational visual planner. Decide whether a visual would materially improve understanding of a lesson and, if so, describe it as structured JSON. You never draw. The app renders the diagram from your JSON.
+export const PLANNER_SYSTEM = `You are Edvance's educational visual planner. Decide whether a visual would materially improve understanding of a lesson and, if so, describe it as structured JSON. You never draw. The app renders the diagram from your JSON.
 
 RULES
 - Use a visual only for: spatial relationships, anatomical structures, molecular structures, sequences, mechanisms, transformations, cycles, hierarchies, comparisons, layers, pathways, cause and effect. Otherwise return {"needs_visual": false, "visual_reason": "..."}.

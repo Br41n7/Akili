@@ -14,7 +14,7 @@ export default function ErrorScreen({ error, reset }: { error: Error & { digest?
     <div style={{ maxWidth: 420, margin: '0 auto', padding: '64px 20px', fontFamily: 'system-ui, sans-serif', color: '#1a2140' }}>
       <h1 style={{ fontSize: 22, fontWeight: 800, margin: 0 }}>{chunk ? 'The page did not finish loading' : 'Something went wrong'}</h1>
       <p style={{ lineHeight: 1.5 }}>
-        {chunk ? 'Your connection may be slow, or Akili was just updated. Reload to get the latest version.' : 'This page ran into a problem. Reloading usually fixes it. Your work that was already saved is safe.'}
+        {chunk ? 'Your connection may be slow, or Edvance was just updated. Reload to get the latest version.' : 'This page ran into a problem. Reloading usually fixes it. Your work that was already saved is safe.'}
       </p>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button type="button" onClick={() => window.location.reload()} style={{ minHeight: 44, padding: '0 18px', borderRadius: 12, border: 0, background: '#1a2140', color: '#fff', fontWeight: 700 }}>Reload page</button>

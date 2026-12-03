@@ -1,7 +1,7 @@
 /** "What to do next", from what the learner has actually done. Pure: rows in, ordered suggestions out. */
 
 export interface ConceptRow { concept: string; mastery_score: number | string; exposure_count?: number | null; consecutive_incorrect?: number | null; misconception?: string | null; last_practiced_at?: string | null }
-export type RecTarget = 'quiz' | 'flashcards' | 'help' | 'course' | 'materials';
+export type RecTarget = 'quiz' | 'flashcards' | 'ask' | 'course' | 'materials';
 export interface Recommendation { id: string; kind: 'weak' | 'refresh' | 'flashcards' | 'start'; title: string; reason: string; target: RecTarget; concept?: string }
 
 export const WEAK_BELOW = 0.4;
@@ -15,10 +15,10 @@ export function recommend(i: { concepts: ConceptRow[]; dueFlashcards: number; ha
   const recs: Recommendation[] = [];
 
   if (!i.hasMaterials && i.concepts.length === 0) {
-    return [{ id: 'start-materials', kind: 'start', title: 'Add your notes or past questions', reason: 'Akili builds everything from your own material, so start there.', target: 'materials' }];
+    return [{ id: 'start-materials', kind: 'start', title: 'Add your notes or past questions', reason: 'Edvance builds everything from your own material, so start there.', target: 'materials' }];
   }
   if (i.concepts.length === 0) {
-    return [{ id: 'start-quiz', kind: 'start', title: 'Take a short quiz', reason: 'Akili does not know your level yet. Five questions are enough to start.', target: 'quiz' }];
+    return [{ id: 'start-quiz', kind: 'start', title: 'Take a short quiz', reason: 'Edvance does not know your level yet. Five questions are enough to start.', target: 'quiz' }];
   }
 
   if (i.dueFlashcards > 0) {
@@ -35,9 +35,9 @@ export function recommend(i: { concepts: ConceptRow[]; dueFlashcards: number; ha
     const stuck = (c.consecutive_incorrect ?? 0) >= 2 || !!c.misconception;
     recs.push({
       id: `weak-${c.concept.toLowerCase()}`, kind: 'weak', concept: c.concept,
-      title: `${stuck ? 'Get unstuck on' : 'Practise'} ${c.concept}`,
+      title: `${stuck ? 'Get help with' : 'Practise'} ${c.concept}`,
       reason: c.misconception ? `A common slip here: ${c.misconception}` : `Your mastery is about ${Math.round(m * 100)}%.`,
-      target: stuck ? 'help' : 'quiz',
+      target: stuck ? 'ask' : 'quiz',
     });
   }
 
@@ -53,4 +53,4 @@ export function recommend(i: { concepts: ConceptRow[]; dueFlashcards: number; ha
 }
 
 /** Where a recommendation sends the learner: the project tab ids used by the project page. */
-export const TARGET_TAB: Record<RecTarget, string> = { quiz: 'quiz', flashcards: 'flashcards', help: 'help', course: 'course', materials: 'materials' };
+export const TARGET_TAB: Record<RecTarget, string> = { quiz: 'quiz', flashcards: 'flashcards', ask: 'ask', course: 'course', materials: 'materials' };

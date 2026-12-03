@@ -3,8 +3,8 @@ import type { MetadataRoute } from 'next';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'Akili — AI study copilot',
-    short_name: 'Akili',
+    name: 'Edvance — AI study copilot',
+    short_name: 'Edvance',
     description: 'Lessons, quizzes and mock exams built from your own notes.',
     start_url: '/',
     scope: '/',

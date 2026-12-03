@@ -43,8 +43,8 @@ function useHomeData(projectId: string, userId: string) {
 }
 
 /** The project's home: what to do next, then every feature as a tile, in four groups. */
-export default function ProjectHome({ projectId, userId, onGoTo, tools }: {
-  projectId: string; userId: string; onGoTo: (tab: string) => void;
+export default function ProjectHome({ projectId, userId, onGoTo, tools, groups = HOME_GROUPS }: {
+  projectId: string; userId: string; onGoTo: (tab: string) => void; groups?: typeof HOME_GROUPS;
   tools: Record<string, { label: string; icon: React.ComponentType<{ size?: number }>; desc: string }>;
 }) {
   const { t } = useT();
@@ -65,10 +65,11 @@ export default function ProjectHome({ projectId, userId, onGoTo, tools }: {
             onClick={() => { try { localStorage.setItem(hideKey(projectId), '1'); } catch { /* ignore */ } setHidden(true); }}>{t('guide.hide')}</button>
         </Surface>
       )}
-      {HOME_GROUPS.map(g => (
+      {groups.map(g => g.tabs.some(id => tools[id]) && (
         <section key={g.id} aria-label={t(`home.${g.id}` as MessageKey)} className="space-y-2">
           <h2 className="text-xs font-bold uppercase tracking-wide text-muted">{t(`home.${g.id}` as MessageKey)}</h2>
-          <div className="grid grid-cols-2 gap-2.5">
+          {/* a lone last tile spans the row, so an odd count never leaves a hole */}
+          <div className="grid grid-cols-2 gap-2.5 [&>*:last-child:nth-child(odd)]:col-span-2">
             {g.tabs.filter(id => tools[id]).map(id => {
               const T = tools[id]; const Icon = T.icon; const st = tileStatus(id, data);
               const guideDesc = `guide.f.${id}` as MessageKey; const blurb = t(guideDesc) === guideDesc ? T.desc : t(guideDesc);

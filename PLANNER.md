@@ -1,11 +1,11 @@
 # Study planner
 
-A Plan tab in each project. The learner sets an exam date, daily study time and days off; Akili writes a dated timetable.
+A Plan tab in each project. The learner sets an exam date, daily study time and days off; Edvance writes a dated timetable.
 No AI is used, so it is free to run and the same input always gives the same plan (`lib/study-plan.ts`).
 
 ## How the plan is shaped
 - **Learning days:** unfinished lessons in course order, fitted to the daily time. Every 6th learning day is a catch-up day with no new material.
-- **Revision days (about the last 20%, 2 to 7 days):** weak concepts first (the weakest go to Get unstuck), a recap of each module in turn, flashcards, and a timed mock exam.
+- **Revision days (about the last 20%, 2 to 7 days):** weak concepts first (the weakest go to Ask AI), a recap of each module in turn, flashcards, and a timed mock exam.
 - **Day before:** a light recap. **Exam day:** a quick look at flashcards.
 - If the lessons cannot fit the time set, the plan says how many minutes a day it needs and makes the days longer.
 - Lessons tick themselves when finished in the Course tab. Other tasks are ticked by hand.

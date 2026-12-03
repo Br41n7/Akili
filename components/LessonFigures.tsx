@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { Download, Sparkles } from 'lucide-react';
+import { pictureName, saveFromUrl } from '@/lib/download';
 import { Prose } from '@/components/ui';
 import { figureCaption, placeFigures, type LessonFigure } from '@/lib/lesson-figures';
 import type { FigureExplanation } from '@/lib/figures';
@@ -8,7 +9,7 @@ import type { FigureExplanation } from '@/lib/figures';
 // One fetch per project is shared by every lesson. Links last an hour on the server, so reuse them for 20 minutes.
 const cache = new Map<string, { at: number; list: Promise<LessonFigure[]> }>();
 export function forgetLessonFigures(projectId?: string) { if (projectId) cache.delete(projectId); else cache.clear(); }
-function fetchFigures(projectId: string): Promise<LessonFigure[]> {
+export function fetchFigures(projectId: string): Promise<LessonFigure[]> {
   const hit = cache.get(projectId);
   if (hit && Date.now() - hit.at < 20 * 60_000) return hit.list;
   const list = fetch(`/api/figures?project_id=${projectId}`).then(r => (r.ok ? r.json() : { figures: [] })).then(j => (Array.isArray(j.figures) ? j.figures as LessonFigure[] : [])).catch(() => []);
@@ -16,7 +17,9 @@ function fetchFigures(projectId: string): Promise<LessonFigure[]> {
   return list;
 }
 
-function FigureCard({ fig, part }: { fig: LessonFigure; part?: string }) {
+export function FigureCard({ fig, part }: { fig: LessonFigure; part?: string }) {
+  const [saving, setSaving] = useState(false);
+  const save = async () => { setSaving(true); await saveFromUrl(fig.url!, pictureName(`${fig.source_name || 'figure'}-${fig.page ? `page-${fig.page}` : fig.id.slice(0, 6)}`)); setSaving(false); };
   const [explanation, setExplanation] = useState<FigureExplanation | null>(fig.explanation || null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -45,6 +48,7 @@ function FigureCard({ fig, part }: { fig: LessonFigure; part?: string }) {
             {explanation.labels?.length > 0 && <ul className="list-disc pl-5">{explanation.labels.slice(0, 10).map((l, i) => <li key={i}><b>{l.text}</b>{l.meaning ? `: ${l.meaning}` : ''}</li>)}</ul>}
           </div>
         )}
+        <button type="button" onClick={save} disabled={saving} className="ml-3 inline-flex min-h-8 items-center gap-1 font-semibold text-biro disabled:opacity-60"><Download size={13} /> {saving ? 'Saving…' : 'Download'}</button>
         {err && <p className="text-redpen">{err}</p>}
       </figcaption>
     </figure>
@@ -73,4 +77,11 @@ export default function LessonBody({ content, projectId }: { content: string; pr
       )}
     </div>
   );
+}
+
+/** The pictures from the learner's own files that go with one lesson (same matching as the lesson text uses). Empty while loading or if none match. */
+export function useMatchingFigures(projectId: string, lessonText: string): LessonFigure[] {
+  const [figs, setFigs] = useState<LessonFigure[]>([]);
+  useEffect(() => { let alive = true; fetchFigures(projectId).then(l => { if (alive) setFigs(l); }); return () => { alive = false; }; }, [projectId]);
+  return useMemo(() => { if (!figs.length) return []; const p = placeFigures(lessonText, figs); return [...p.sections.flatMap(s => s.figures), ...p.rest]; }, [figs, lessonText]);
 }

@@ -1,5 +1,5 @@
 /**
- * Connects visual learning to Akili's existing learner model
+ * Connects visual learning to Edvance's existing learner model
  * (lib/adaptive.ts: learner_concepts / learning_evidence). No new tables.
  *
  * - Evidence from diagram questions is recorded with the existing recordEvidence().

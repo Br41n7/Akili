@@ -1,4 +1,5 @@
 'use client';
+import { safeRedirect } from '@/lib/auth-flow';
 import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -50,7 +51,7 @@ function SignupForm() {
       if (form.bank_id) {
         router.push(`/import?bank=${encodeURIComponent(form.bank_id)}${form.ref ? `&ref=${encodeURIComponent(form.ref)}` : ''}`);
       } else {
-        router.push('/projects');
+        router.push(safeRedirect(searchParams.get('redirect'))); // e.g. back to a study-group invite
       }
     } catch (err: any) {
       toast.error(err.message || t('auth.signupFailed'));
@@ -70,7 +71,7 @@ function SignupForm() {
             <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center">
               <GraduationCap size={20} className="text-white" />
             </div>
-            <span className="font-black text-xl">Akili</span>
+            <span className="font-black text-xl">Edvance</span>
           </Link>
           <h1 className="text-2xl font-black">
             {comingFromPastQ ? t('auth.createToImport') : t('auth.startSmarter')}

@@ -15,7 +15,7 @@ export interface VisualQuestion {
   kind: VisualQuestionKind;
   type: 'multiple_choice';
   question: string;
-  /** "A) text" – same shape as the rest of Akili's questions. */
+  /** "A) text" – same shape as the rest of Edvance's questions. */
   options: string[];
   /** Letter only. */
   correct_answer: string;

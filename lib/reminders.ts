@@ -2,7 +2,7 @@
 
 export interface LocalParts { hour: number; ymd: string }
 
-/** The hour and calendar day in a time zone. An unknown zone falls back to Lagos, where Akili's learners are. */
+/** The hour and calendar day in a time zone. An unknown zone falls back to Lagos, where Edvance's learners are. */
 export function localParts(now: Date, tz: string): LocalParts {
   const zone = isValidTimeZone(tz) ? tz : 'Africa/Lagos';
   const f = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' });
@@ -37,7 +37,7 @@ export function buildReminder(s: ReminderSignals): ReminderMessage {
     return { title: 'Flashcards are due', body: `${s.dueFlashcards} flashcard${s.dueFlashcards === 1 ? ' is' : 's are'} ready to review. It takes about 5 minutes.`, url: project(s.firstProjectId ?? s.weak?.projectId, 'flashcards'), tag: 'akili-daily' };
   }
   if (s.weak) {
-    return { title: 'Ten minutes for Akili?', body: `${s.weak.concept} needs a little practice. A short quiz will help.`, url: project(s.weak.projectId, 'quiz'), tag: 'akili-daily' };
+    return { title: 'Ten minutes for Edvance?', body: `${s.weak.concept} needs a little practice. A short quiz will help.`, url: project(s.weak.projectId, 'quiz'), tag: 'akili-daily' };
   }
   return { title: 'Time to study', body: 'A short session today keeps what you learned fresh.', url: project(s.firstProjectId, 'quiz'), tag: 'akili-daily' };
 }

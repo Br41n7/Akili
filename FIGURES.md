@@ -1,6 +1,6 @@
 # Figures from your own materials
 
-Learners pick a PDF, PPTX, DOCX or photo in the **Figures** tab. Akili finds the pictures **in the browser**, the learner chooses which to keep, and each kept figure is stored as a small image in a **private** Supabase Storage bucket. "Explain this figure" sends the picture to a vision model and saves the answer, so each figure is explained once.
+Learners pick a PDF, PPTX, DOCX or photo in the **Figures** tab. Edvance finds the pictures **in the browser**, the learner chooses which to keep, and each kept figure is stored as a small image in a **private** Supabase Storage bucket. "Explain this figure" sends the picture to a vision model and saves the answer, so each figure is explained once.
 
 ## Flow
 1. `lib/figure-browser.ts` (browser only): PDF pages are scanned with pdf.js; image boxes come from `lib/figure-extract.ts` (tested geometry), the page is drawn and cropped, then encoded as WebP (JPEG fallback) at or under 450 KB. PPTX/DOCX: images from `ppt/media` / `word/media` (small ones, duplicates and non PNG/JPEG/WebP skipped).

@@ -9,7 +9,7 @@ export const droppedFiles = (e: { dataTransfer?: { types?: ArrayLike<string>; fi
 /**
  * Drag-and-drop for computers. Spread `handlers` on the drop area; `over` is true while a file is dragged above it.
  * While mounted it also stops the browser from opening a file dropped anywhere else on the page, which would
- * otherwise navigate away from Akili and lose the learner's place.
+ * otherwise navigate away from Edvance and lose the learner's place.
  */
 export function useFileDrop(onFiles: (files: File[]) => void, enabled = true) {
   const [over, setOver] = useState(false);

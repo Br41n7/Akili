@@ -1,14 +1,11 @@
 /**
- * Study guide and slide deck: types, prompts and plain-text export.
+ * Study guide: types, prompts and plain-text export.
  * Pure functions (no React, no Supabase) so they can be tested directly.
  */
-import { MAX_SLIDES, MIN_SLIDES } from '@/lib/ai-schemas';
-import type { KnowledgeGraph, MindMap } from '@/lib/concept-maps';
-import type { Battle } from '@/lib/snap';
 import type { Infographic } from '@/lib/infographic';
 
-export type ArtifactKind = 'study_guide' | 'slide_deck' | 'mind_map' | 'knowledge_graph' | 'concept_battle' | 'infographic';
-export const ARTIFACT_KINDS: ArtifactKind[] = ['study_guide', 'slide_deck', 'mind_map', 'knowledge_graph', 'concept_battle', 'infographic'];
+export type ArtifactKind = 'study_guide' | 'infographic';
+export const ARTIFACT_KINDS: ArtifactKind[] = ['study_guide', 'infographic'];
 
 export interface Definition { term: string; meaning: string }
 export interface Formula { name: string; latex: string; explanation: string; variables: { symbol: string; meaning: string }[] }
@@ -21,23 +18,7 @@ export interface StudyGuide {
   common_mistakes: string[];
 }
 
-export interface SlideDeck {
-  title: string;
-  subtitle: string;
-  slides: { title: string; bullets: string[]; speaker_notes: string; visual_hint: string }[];
-}
-
-export interface StoredArtifact { id: string; kind: ArtifactKind; title: string; content: StudyGuide | SlideDeck | MindMap | KnowledgeGraph | Battle | Infographic; created_at: string }
-
-export const SLIDE_PRESETS = [5, 8, 12, 15];
-export const DEFAULT_SLIDES = 8;
-export { MIN_SLIDES, MAX_SLIDES };
-
-export function clampSlides(raw: unknown, fallback = DEFAULT_SLIDES): number {
-  const n = typeof raw === 'number' ? raw : parseInt(String(raw ?? '').trim(), 10);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.min(MAX_SLIDES, Math.max(MIN_SLIDES, Math.trunc(n)));
-}
+export interface StoredArtifact { id: string; kind: ArtifactKind; title: string; content: StudyGuide | Infographic; created_at: string }
 
 interface PromptBase { topic: string; context: string; adaptive?: unknown }
 
@@ -60,20 +41,6 @@ Return JSON only:
 {"title": string, "overview": string, "sections": [{"heading": string, "summary": string, "key_points": [string], "definitions": [{"term": string, "meaning": string}], "formulas": [{"name": string, "latex": string, "explanation": string, "variables": [{"symbol": string, "meaning": string}]}], "examples": [string], "exam_tips": [string]}], "quick_revision": [string], "common_mistakes": [string]}`;
 }
 
-export function buildSlideDeckPrompt(i: PromptBase & { count: number }): string {
-  const n = clampSlides(i.count);
-  return `Create a slide deck${i.topic ? ` on "${i.topic}"` : ' covering the main topics'} for teaching or revising.
-${SOURCE(i)}
-
-Requirements:
-- Exactly ${n} slides: the first introduces the topic, the last summarises it, the rest teach one idea each in a logical order.
-- Each slide: a short title, 3 to 5 bullets (each under 15 words, no full paragraphs), "speaker_notes" of two to four sentences that explain the slide, and "visual_hint" (one sentence describing a helpful diagram or image, or an empty string).
-- Only facts from the material or standard syllabus. No filler slides.
-
-Return JSON only:
-{"title": string, "subtitle": string, "slides": [{"title": string, "bullets": [string], "speaker_notes": string, "visual_hint": string}]}`;
-}
-
 // ── Plain-text export (Markdown) ─────────────────────────────────────────────
 
 const bullets = (items: string[]) => items.map(i => `- ${i}`).join('\n');
@@ -94,15 +61,6 @@ export function guideToMarkdown(g: StudyGuide): string {
   }
   if (g.common_mistakes.length) out.push('## Common mistakes\n\n' + bullets(g.common_mistakes));
   if (g.quick_revision.length) out.push('## Quick revision\n\n' + bullets(g.quick_revision));
-  return out.join('\n\n') + '\n';
-}
-
-export function deckToMarkdown(d: SlideDeck): string {
-  const out: string[] = [`# ${d.title}`];
-  if (d.subtitle) out.push(`_${d.subtitle}_`);
-  d.slides.forEach((s, i) => {
-    out.push(`## Slide ${i + 1}: ${s.title}\n\n${bullets(s.bullets)}` + (s.speaker_notes ? `\n\n> ${s.speaker_notes}` : '') + (s.visual_hint ? `\n\n_Visual: ${s.visual_hint}_` : ''));
-  });
   return out.join('\n\n') + '\n';
 }
 

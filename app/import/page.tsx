@@ -179,7 +179,7 @@ function ImportContent() {
           </h2>
 
           <p className="text-sm text-gray-500">
-            Create an Akili account or sign in to import
+            Create an Edvance account or sign in to import
             your PastQ question bank.
           </p>
 

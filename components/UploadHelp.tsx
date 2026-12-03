@@ -18,7 +18,7 @@ export default function UploadHelp({ onPhoto, onNotes }: { onPhoto?: () => void;
       {inApp && (
         <div role="note" className="rounded-xl border border-marker bg-marker-wash p-3 text-sm">
           <p className="font-bold">You are inside another app&apos;s browser.</p>
-          <p className="text-muted">It often cannot open your files. Open Akili in Chrome or Safari instead.</p>
+          <p className="text-muted">It often cannot open your files. Open Edvance in Chrome or Safari instead.</p>
           <Button variant="quiet" size="sm" className="mt-2" onClick={copyLink}><ExternalLink size={15} /> {copied ? 'Link copied. Paste it in Chrome' : 'Copy link'}</Button>
         </div>
       )}
@@ -32,7 +32,7 @@ export default function UploadHelp({ onPhoto, onNotes }: { onPhoto?: () => void;
           </div>
           <ul className="list-disc space-y-1 pl-5">
             <li>Install <span className="font-semibold text-ink">Files by Google</span> (Android) from your app store, then try again.</li>
-            <li>Open Akili in Chrome, not inside another app.</li>
+            <li>Open Edvance in Chrome, not inside another app.</li>
             <li>Paste a Google Docs or web link in the box above.</li>
           </ul>
         </div>

@@ -106,7 +106,7 @@ export default function PlanView({ projectId, userId, onGoTo }: Props) {
   if (!plan) {
     return (
       <div className="space-y-4 p-4">
-        <EmptyState icon={<CalendarDays size={22} />} title="Plan your study until the exam">Pick the date and how much time you have. Akili spreads your lessons, revision and a mock exam across the days, with spare catch-up days.</EmptyState>
+        <EmptyState icon={<CalendarDays size={22} />} title="Plan your study until the exam">Pick the date and how much time you have. Edvance spreads your lessons, revision and a mock exam across the days, with spare catch-up days.</EmptyState>
         {form}
       </div>
     );

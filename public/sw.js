@@ -1,4 +1,4 @@
-/* Akili service worker.
+/* Edvance service worker.
  * Deliberately small and safe:
  *  - Caches only static, non-personal files (build assets, icons, the offline page).
  *  - NEVER caches /api, auth routes, Supabase calls or HTML pages (they are per-user).
@@ -73,7 +73,7 @@ self.addEventListener('push', event => {
     data: { url: safeUrl(data.url) },
   };
   // Browsers require every push to show a notification.
-  event.waitUntil(self.registration.showNotification(String(data.title || 'Akili').slice(0, 80), options));
+  event.waitUntil(self.registration.showNotification(String(data.title || 'Edvance').slice(0, 80), options));
 });
 
 self.addEventListener('notificationclick', event => {

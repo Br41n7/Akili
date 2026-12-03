@@ -1,9 +1,9 @@
-# Akili Adaptive Learning
+# Edvance Adaptive Learning
 
 This update connects Ask AI, Course practice, Quiz Mode, and Exam Mode to a persistent learner model.
 
 ## Database
-Run `supabase/migrations/0002_adaptive.sql` in the Supabase SQL Editor after the existing Akili schema. It creates:
+Run `supabase/migrations/0002_adaptive.sql` in the Supabase SQL Editor after the existing Edvance schema. It creates:
 
 - `learner_concepts` — current concept-level learning state
 - `learning_evidence` — evidence from chat/practice/quiz/exam/lesson interactions

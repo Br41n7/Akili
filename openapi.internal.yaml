@@ -1,16 +1,16 @@
 openapi: 3.1.0
 info:
-  title: Akili Internal Application API
+  title: Edvance Internal Application API
   version: 0.1.0
   description: >
-    Partial OpenAPI contract for the current internal Akili application endpoint.
+    Partial OpenAPI contract for the current internal Edvance application endpoint.
     Session-authenticated and not yet a supported public third-party API.
 servers:
   - url: /
 paths:
   /api/ai/generate:
     post:
-      summary: Generate AI content for a signed-in Akili user
+      summary: Generate AI content for a signed-in Edvance user
       description: >
         Requires the user's Supabase Auth session. If projectId is provided,
         the server verifies that the project belongs to the authenticated user.

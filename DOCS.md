@@ -1,4 +1,4 @@
-# Akili — Complete Documentation
+# Edvance — Complete Documentation
 
 ## Table of Contents
 1. [Overview](#overview)
@@ -15,7 +15,7 @@
 
 ## Overview
 
-Akili is an AI study copilot built specifically for African students.
+Edvance is an AI study copilot built specifically for African students.
 Students upload their own notes or import question banks from PastQ,
 and AI builds a complete structured study system from that content.
 
@@ -31,7 +31,7 @@ danfo buses, NEPA, WAEC mark schemes) rather than Western defaults.
 ┌─────────────────────────────────────────────────┐
 │                  VERCEL                         │
 │                                                 │
-│  Next.js 15 App (Akili)                        │
+│  Next.js 15 App (Edvance)                        │
 │  ├── /app/api/ai/generate    → main AI route   │
 │  ├── /app/api/import-pastq   → PastQ bridge    │
 │  ├── /app/api/documents      → file upload     │
@@ -55,7 +55,7 @@ SUPABASE    GEMINI 2.0      GROQ
 
 ### Two-Provider Strategy
 
-Akili uses two AI providers, each for what they do best:
+Edvance uses two AI providers, each for what they do best:
 
 **Gemini 2.0 Flash** (your server key, free tier)
 - Vision tasks: Snap & Solve (photo of a question)
@@ -63,7 +63,6 @@ Akili uses two AI providers, each for what they do best:
 - Quiz generation
 - Exam simulation with concept traps
 - Research / theory validation
-- Concept battle comparisons
 - Notebook chat (Q&A with uploaded materials)
 
 **Groq + Llama 3.3 70B** (your server key, 14,400 free req/day)
@@ -71,7 +70,7 @@ Akili uses two AI providers, each for what they do best:
 - Study Guide generation
 - Slide deck creation
 - Flashcard / mnemonic generation
-- Shortcut / trick teaching
+- Quick-method teaching (Ask AI, "Quick method")
 
 **Why two providers?**
 Gemini's free tier limits tokens per day. Groq's free tier allows
@@ -194,7 +193,6 @@ Request:
 | mnemonic | Groq | Flashcard mnemonic |
 | quiz | Gemini | 5-question quiz |
 | exam | Gemini | Timed exam + analysis |
-| concept_battle | Gemini | Head-to-head comparison |
 | living_concept | Gemini | Environment-based explanation |
 | snap_solve | Gemini | Solve from photo |
 | topic_analysis | Gemini | Exam pattern analysis |
@@ -220,7 +218,7 @@ Error responses:
 - `500` All AI providers failed
 
 ### POST /api/import-pastq
-Imports a PastQ question bank into an Akili project.
+Imports a PastQ question bank into an Edvance project.
 **Auth required:** Yes
 
 Request:
@@ -235,7 +233,7 @@ Request:
 Process (runs server-side, takes 30-60 seconds):
 1. Verify purchase exists in shared Supabase DB
 2. Fetch all questions from `questions` table
-3. Create Akili project
+3. Create Edvance project
 4. Store questions as document
 5. Run topic frequency analysis (Gemini)
 6. Generate structured course (Groq + Llama)
@@ -363,12 +361,12 @@ Edit `lib/cultural.ts` → add to the `PROFILES` object:
 ```
 PastQ (student buys question bank)
         ↓
-Redirect to Akili:
+Redirect to Edvance:
   /import?bank={bank_id}&ref={paystack_reference}
         ↓
-Akili verifies purchase in shared Supabase DB
+Edvance verifies purchase in shared Supabase DB
         ↓
-Akili fetches all questions (same Supabase DB)
+Edvance fetches all questions (same Supabase DB)
         ↓
 AI analysis + course generation (30-60 seconds)
         ↓
@@ -381,14 +379,14 @@ Student lands on project workspace with:
 
 ### Shared Database
 Both apps point to the same Supabase project.
-Akili reads from `question_banks`, `questions`, `purchases` tables
+Edvance reads from `question_banks`, `questions`, `purchases` tables
 that PastQ writes to.
 
 No API between the apps. No tokens exchanged.
-Supabase RLS enforces that Akili can only read a bank's questions
+Supabase RLS enforces that Edvance can only read a bank's questions
 if the requesting user has a matching successful purchase.
 
-### If student has no Akili account
+### If student has no Edvance account
 They are redirected to `/auth/signup?bank={id}&ref={ref}`.
 After account creation, they're automatically redirected back
 to `/import?bank={id}&ref={ref}` to complete the import.
@@ -418,7 +416,7 @@ to `/import?bank={id}&ref={ref}` to complete the import.
 
 ### Step 2 — Vercel Deployment
 
-1. Push Akili to its own GitHub repository
+1. Push Edvance to its own GitHub repository
    ```bash
    cd akili
    git init
@@ -429,7 +427,7 @@ to `/import?bank={id}&ref={ref}` to complete the import.
    ```
 
 2. Go to vercel.com → Add New Project
-3. Import the Akili GitHub repo
+3. Import the Edvance GitHub repo
 4. Framework: Next.js (auto-detected)
 5. Add Environment Variables (one by one):
 
@@ -443,9 +441,9 @@ to `/import?bank={id}&ref={ref}` to complete the import.
    | `NEXT_PUBLIC_PASTQ_URL` | Your PastQ Vercel URL |
 
 6. Click Deploy
-7. Note your Akili URL (e.g. `https://akili.vercel.app`)
+7. Note your Edvance URL (e.g. `https://akili.vercel.app`)
 
-### Step 3 — Connect PastQ to Akili
+### Step 3 — Connect PastQ to Edvance
 
 In PastQ's Vercel environment variables:
 ```
@@ -459,7 +457,7 @@ Redeploy PastQ after adding this variable.
 1. Sign up on PastQ as a vendor, upload a question bank
 2. Approve the bank in Supabase (change status → 'live')
 3. Sign up on PastQ as a student, purchase the bank (test mode)
-4. Click "Import to Akili"
+4. Click "Import to Edvance"
 5. Verify: project created, course generated, topic analysis visible
 
 ---
@@ -486,7 +484,7 @@ NEXT_PUBLIC_PASTQ_URL=https://pastq.vercel.app
 
 | Service | Free Tier | What you get |
 |---|---|---|
-| Vercel (Akili) | Free | Unlimited deploys, 100GB bandwidth |
+| Vercel (Edvance) | Free | Unlimited deploys, 100GB bandwidth |
 | Vercel (PastQ) | Free | Unlimited deploys, 100GB bandwidth |
 | Supabase | Free | 500MB DB, 1GB storage, 50k MAU |
 | Gemini API | Free | 1,500 req/day, 1M tokens/day |

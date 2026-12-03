@@ -25,7 +25,7 @@ export async function POST() {
 
   let sent = 0;
   for (const s of subs) {
-    const r = await sendPush(s, { title: 'Akili reminders are on', body: 'This is a test. You will get a short nudge like this at your chosen time.', url: '/projects', tag: 'akili-test' });
+    const r = await sendPush(s, { title: 'Edvance reminders are on', body: 'This is a test. You will get a short nudge like this at your chosen time.', url: '/projects', tag: 'akili-test' });
     if (r === 'ok') sent++;
     if (r === 'gone') await supabaseAdmin.from('push_subscriptions').delete().eq('id', s.id);
   }

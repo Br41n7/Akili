@@ -1,4 +1,4 @@
-# PastQ + Akili — Full Deployment Guide
+# PastQ + Edvance — Full Deployment Guide
 
 This guide sets up both apps from zero to live in under 2 hours.
 
@@ -73,14 +73,14 @@ Switch to Live keys after business verification is complete.
 
 ## Step 3 — Get AI Keys (5 minutes)
 
-### Gemini (for Akili)
+### Gemini (for Edvance)
 1. Go to [aistudio.google.com](https://aistudio.google.com)
 2. Sign in with Google
 3. Get API Key → Create API Key in new project
 4. Copy key (starts with `AIza`)
 5. Free tier: 1,500 requests/day — enough for MVP
 
-### Groq (for Akili course builder)
+### Groq (for Edvance course builder)
 1. Go to [console.groq.com](https://console.groq.com)
 2. Sign up → API Keys → Create New Secret Key
 3. Copy key (starts with `gsk_`)
@@ -118,8 +118,8 @@ NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY   = pk_test_xxx
 NEXT_PUBLIC_AKILI_URL             = https://akili.vercel.app
 ```
 
-Note: Set `NEXT_PUBLIC_AKILI_URL` to your expected Akili URL.
-You can update it after deploying Akili.
+Note: Set `NEXT_PUBLIC_AKILI_URL` to your expected Edvance URL.
+You can update it after deploying Edvance.
 
 5. Click Deploy
 6. Wait ~2 minutes
@@ -132,14 +132,14 @@ Follow DNS instructions for your domain registrar.
 
 ---
 
-## Step 5 — Deploy Akili (20 minutes)
+## Step 5 — Deploy Edvance (20 minutes)
 
 ### Push to GitHub
 ```bash
 cd akili
 git init
 git add .
-git commit -m "Akili MVP — initial deploy"
+git commit -m "Edvance MVP — initial deploy"
 
 git remote add origin https://github.com/YOUR_USERNAME/akili.git
 git push -u origin main
@@ -160,9 +160,9 @@ NEXT_PUBLIC_PASTQ_URL             = https://pastq-abc123.vercel.app
 ```
 
 4. Click Deploy
-5. Copy your Akili URL: e.g. `https://akili-xyz456.vercel.app`
+5. Copy your Edvance URL: e.g. `https://akili-xyz456.vercel.app`
 
-### Update PastQ with Akili URL
+### Update PastQ with Edvance URL
 1. Vercel → PastQ project → Settings → Environment Variables
 2. Update `NEXT_PUBLIC_AKILI_URL` = `https://akili-xyz456.vercel.app`
 3. Vercel → PastQ → Deployments → Redeploy
@@ -187,14 +187,14 @@ NEXT_PUBLIC_PASTQ_URL             = https://pastq-abc123.vercel.app
 4. Complete payment with test card
 5. Verify you can now see all questions + answers
 
-### Test 3: Import to Akili
-1. On the bank page (after purchase) → click "Import to Akili"
-2. Create Akili account (or sign in if already have one)
+### Test 3: Import to Edvance
+1. On the bank page (after purchase) → click "Import to Edvance"
+2. Create Edvance account (or sign in if already have one)
 3. Watch the import process (30-60 seconds)
 4. Verify: Course generated, Topic Analysis visible
 
 ### Test 4: AI features
-1. In your Akili project → Quiz tab → Generate quiz
+1. In your Edvance project → Quiz tab → Generate quiz
 2. Exam Mode → Start exam
 3. Ask AI → ask a question about your material
 4. Check daily limit is tracked (Supabase → ai_usage table)
@@ -273,7 +273,7 @@ Upload materials first before generating a course.
 Use exact test card: `4084 0840 8408 4081`, CVV: `408`, any future expiry.
 OTP: `123456`.
 
-**Import to Akili fails with "No valid purchase"**
+**Import to Edvance fails with "No valid purchase"**
 The Paystack payment didn't complete successfully.
 Check Supabase → purchases → find the row → check `paystack_status`.
 If still `pending`, the payment verify webhook/redirect didn't fire.

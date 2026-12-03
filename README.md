@@ -1,4 +1,4 @@
-# Akili — AI Study Copilot for African Students
+# Edvance — AI Study Copilot for African Students
 
 Upload notes, import PastQ question banks, get AI-built courses tailored to your environment.
 
@@ -42,7 +42,7 @@ npm start       # production server
 ## PastQ Integration
 When a student buys a question bank on PastQ:
 1. PastQ redirects to: `https://your-akili-url.com/import?bank={id}&ref={paystack_ref}`
-2. Akili verifies the purchase in the shared Supabase DB
+2. Edvance verifies the purchase in the shared Supabase DB
 3. AI analyses topic frequency from all questions
 4. AI generates a structured course (Groq + Llama 3.3 70B)
 5. Student gets a full study system from their purchased questions

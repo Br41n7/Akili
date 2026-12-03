@@ -13,9 +13,9 @@ const HOURS = Array.from({ length: 24 }, (_, h) => h);
 const MESSAGES: Record<Exclude<SupportState, 'ok'>, string> = {
   unconfigured: 'Reminders are not switched on for this app yet. The site owner needs to add the notification keys.',
   unsupported: 'This browser cannot show reminders. Try Chrome on Android or a desktop browser.',
-  ios_install: 'On iPhone, reminders only work from the Home Screen. Tap Share, choose Add to Home Screen, open Akili from there, then come back here.',
-  denied: 'Notifications are blocked for Akili. Allow them in your browser settings for this site, then reload.',
-  no_worker: 'Reminders work in the installed or live version of Akili. Reload the page once, then try again.',
+  ios_install: 'On iPhone, reminders only work from the Home Screen. Tap Share, choose Add to Home Screen, open Edvance from there, then come back here.',
+  denied: 'Notifications are blocked for Edvance. Allow them in your browser settings for this site, then reload.',
+  no_worker: 'Reminders work in the installed or live version of Edvance. Reload the page once, then try again.',
 };
 
 const put = (body: object) => fetch('/api/profiles', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });

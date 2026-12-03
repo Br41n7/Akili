@@ -11,10 +11,10 @@ const ui = Bricolage_Grotesque({ subsets: ['latin', 'latin-ext'], variable: '--f
 const read = Source_Serif_4({ subsets: ['latin', 'latin-ext'], variable: '--font-read', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: 'Akili — AI study copilot for students',
-  description: 'Upload your notes or import past questions. Akili builds lessons, quizzes and mock exams for your level, wherever you study.',
-  applicationName: 'Akili',
-  appleWebApp: { capable: true, title: 'Akili', statusBarStyle: 'default' },
+  title: 'Edvance — AI study copilot for students',
+  description: 'Upload your notes or import past questions. Edvance builds lessons, quizzes and mock exams for your level, wherever you study.',
+  applicationName: 'Edvance',
+  appleWebApp: { capable: true, title: 'Edvance', statusBarStyle: 'default' },
   formatDetection: { telephone: false },
   icons: { icon: [{ url: '/icons/favicon-64.png', sizes: '64x64', type: 'image/png' }, { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }], apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180' }] },
 };

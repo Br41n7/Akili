@@ -77,7 +77,7 @@ export default function LearningProgress({ projectId, userId, onGoTo }: Props) {
       ) : (
         <Surface className="border-tick/30 bg-tick-wash p-4">
           <p className="font-bold text-tick">No weak areas standing out yet</p>
-          <p className="mt-1 text-sm text-ink/70">Keep practicing so Akili can gather stronger evidence.</p>
+          <p className="mt-1 text-sm text-ink/70">Keep practicing so Edvance can gather stronger evidence.</p>
         </Surface>
       )}
 

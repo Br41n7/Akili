@@ -1,7 +1,7 @@
 {
-  "name": "akili",
+  "name": "edvance",
   "version": "1.0.0",
-  "description": "Akili — AI study copilot for African students",
+  "description": "Edvance — AI study copilot for African students",
   "private": true,
   "scripts": {
     "dev": "next dev -p 3000",

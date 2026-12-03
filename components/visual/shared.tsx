@@ -13,7 +13,7 @@ export interface DiagramProps {
   showLabels: boolean;
 }
 
-/** Colours come from Akili's palette (tailwind.config.ts). SVG needs raw hex. */
+/** Colours come from Edvance's palette (tailwind.config.ts). SVG needs raw hex. */
 export const C = {
   ink: '#16204A', muted: '#5B6480', rule: '#DCE0E9', chalk: '#F4F5F7', paper: '#FFFFFF',
   biro: '#2F45D0', biroWash: '#E9ECFB', marker: '#F5D547', markerWash: '#FDF6D3',

@@ -80,7 +80,7 @@ export function SnapSolve({ projectId, region }: Props) {
         const got = await callAIJSON<SnapSolution>({ task: 'snap_solve', prompt: buildSolvePrompt({ question: q, diagram: read.diagram_description, mode }) + (attempt ? '\n\nYour last reply had no final answer. Give the steps and the final answer.' : ''), region, projectId, validationType: 'snap_solve' });
         if (mode === 'explain' || (got.final_answer && got.solution_steps.length)) out = got;
       }
-      if (!out) throw new Error('Akili could not reach a clear answer. Check the question text, or use Explain only.');
+      if (!out) throw new Error('Edvance could not reach a clear answer. Check the question text, or use Explain only.');
       setSolution(out); setSolvedMode(mode); setStep('done');
     } catch (e) { setError(errorMessage(e, 'Could not solve it. Please try again.')); setStep('confirm'); }
   };
@@ -94,7 +94,7 @@ export function SnapSolve({ projectId, region }: Props) {
         <div className="space-y-3 rounded-2xl border border-rule bg-paper p-4 text-center">
           <Camera className="mx-auto text-biro" size={30} />
           <h2 className="font-bold">Snap a question</h2>
-          <p className="text-sm text-muted">Photograph a printed or handwritten question. Akili reads it, you check the text, then it explains or solves.</p>
+          <p className="text-sm text-muted">Photograph a printed or handwritten question. Edvance reads it, you check the text, then it explains or solves.</p>
           <Button block onClick={() => fileRef.current?.click()}><Upload size={16} /> Take or choose a photo</Button>
           <p className="text-xs text-muted">Your photo is sent to the AI to be read and is not stored.</p>
         </div>
@@ -106,12 +106,12 @@ export function SnapSolve({ projectId, region }: Props) {
         <div className="space-y-3">
           <img src={image.preview} alt="Your photographed question" className="max-h-56 w-full rounded-2xl border border-rule object-contain bg-chalk" />
           <div className="space-y-2 rounded-2xl border border-rule bg-paper p-4">
-            <Field label="Check what Akili read, and fix any mistake" htmlFor="snap-q">
+            <Field label="Check what Edvance read, and fix any mistake" htmlFor="snap-q">
               <TextArea id="snap-q" rows={5} value={question} onChange={e => setQuestion(e.target.value)} maxLength={3000} disabled={busy} />
             </Field>
             {needsCareful(read) && (
               <div className="rounded-xl bg-marker-wash p-3 text-sm" role="note">
-                <p className="font-bold">{read.confidence === 'high' ? 'Please double-check these parts:' : 'Akili is not fully sure it read this correctly.'}</p>
+                <p className="font-bold">{read.confidence === 'high' ? 'Please double-check these parts:' : 'Edvance is not fully sure it read this correctly.'}</p>
                 {read.uncertain.length > 0 && <ul className="list-disc pl-5">{read.uncertain.map((u, i) => <li key={i}>{u}</li>)}</ul>}
               </div>
             )}
@@ -130,7 +130,7 @@ export function SnapSolve({ projectId, region }: Props) {
             <Button variant="quiet" onClick={reset}><RefreshCw size={16} /> Another question</Button>
             <Button variant="quiet" aria-label="Copy" onClick={() => navigator.clipboard?.writeText(solutionToText(solution)).then(() => toast.success('Copied'), () => toast.error('Could not copy'))}><Copy size={16} /></Button>
           </div>
-          <p className="text-xs text-muted">Check the answer against your own working. Akili can make mistakes, especially on diagrams.</p>
+          <p className="text-xs text-muted">Check the answer against your own working. Edvance can make mistakes, especially on diagrams.</p>
         </div>
       )}
     </div>

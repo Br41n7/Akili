@@ -1,6 +1,6 @@
 import type { Config } from 'tailwindcss';
 
-// Akili palette: an exam-hall desk. Chalk-white page, navy ink for text,
+// Edvance palette: an exam-hall desk. Chalk-white page, navy ink for text,
 // biro blue for actions, a highlighter for "you are here", and the two
 // marking colours (green tick, red pencil) for right and wrong.
 const config: Config = {

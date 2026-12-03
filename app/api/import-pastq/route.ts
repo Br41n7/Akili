@@ -21,7 +21,7 @@ async function findImportedProject(userId: string, bankId: string): Promise<stri
   return doc ? (project.id as string) : null;
 }
 
-/** Map a PastQ exam type onto the exam boards Akili knows about. */
+/** Map a PastQ exam type onto the exam boards Edvance knows about. */
 function pastqBoard(examType?: string | null): string {
   switch ((examType || '').toUpperCase()) {
     case 'WAEC': case 'WASSCE': return 'WAEC';
@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
     const { data: questions } = await supabaseAdmin.from('questions').select('*').eq('bank_id', bank_id).order('question_number');
     if (!questions?.length) return fail('This question bank has no questions yet.', 404, 'BANK_EMPTY');
 
-    // Create Akili project for this bank
+    // Create Edvance project for this bank
     const { data: project, error: projectError } = await supabaseAdmin
       .from('projects')
       .insert({
@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
       `Answer: ${q.correct_answer}${q.explanation ? `\nExplanation: ${q.explanation}` : ''}`
     ).join('\n\n');
 
-    // Store as document in Akili
+    // Store as document in Edvance
     await supabaseAdmin.from('documents').insert({
       project_id: project.id,
       user_id: user.id,

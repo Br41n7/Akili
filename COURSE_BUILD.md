@@ -56,7 +56,7 @@ How much of a learner's material a course may read depends on the plan (`lib/pla
 | Deep depth | locked | allowed |
 
 - Learners pick which materials to use (checklist with page counts). Nothing selected means all.
-- If the selection is too big, Akili does **not** silently cut. Short files are kept whole, the remaining budget is shared fairly between long files (each keeps its beginning, cut at a sentence end), and a notice says exactly what was read and what was not. The same notice shows before building and as a toast after.
+- If the selection is too big, Edvance does **not** silently cut. Short files are kept whole, the remaining budget is shared fairly between long files (each keeps its beginning, cut at a sentence end), and a notice says exactly what was read and what was not. The same notice shows before building and as a toast after.
 - "Add more to this course" reuses the materials the course was built from.
 - Turn paid behaviour on with `NEXT_PUBLIC_AKILI_PLAN=pro`, or per feature: `NEXT_PUBLIC_AKILI_FEATURES=long_materials,deep_courses`.
 - Honest caveat: `NEXT_PUBLIC_*` flags are deployment-wide and the limit is applied in the browser. It is a product gate, not a security one. For real per-user paid plans, store the plan on the user's profile and pass it as `capabilities(env, userPlan)`; also enforce the limit server-side then. The function already accepts that argument.

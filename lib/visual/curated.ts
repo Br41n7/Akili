@@ -1,6 +1,6 @@
 /**
  * Curated library: built-in diagrams for core topics. When a lesson title (or one of its key concepts)
- * matches an alias, Akili uses the built-in spec: no AI request, and the same content every time.
+ * matches an alias, Edvance uses the built-in spec: no AI request, and the same content every time.
  *
  * REVIEW WORKFLOW: every entry starts with reviewed: false and displays "awaiting review". After a subject
  * expert has checked an entry against a textbook, set reviewed: true. The UI then says "reviewed". Nothing in

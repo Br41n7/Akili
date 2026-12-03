@@ -32,9 +32,9 @@ export default function PWA() {
   const install = async () => { try { await evt.prompt(); await evt.userChoice; } finally { setEvt(null); } };
 
   return (
-    <div role="dialog" aria-label="Install Akili" className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+72px)] z-50 mx-auto flex max-w-sm items-center gap-3 rounded-2xl bg-ink p-3 text-white shadow-lg md:bottom-4">
+    <div role="dialog" aria-label="Install Edvance" className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+72px)] z-50 mx-auto flex max-w-sm items-center gap-3 rounded-2xl bg-ink p-3 text-white shadow-lg md:bottom-4">
       <Download size={20} className="shrink-0 text-marker" />
-      <p className="min-w-0 flex-1 text-sm">Install Akili for quick access from your home screen.</p>
+      <p className="min-w-0 flex-1 text-sm">Install Edvance for quick access from your home screen.</p>
       <button onClick={install} className="min-h-10 rounded-lg bg-marker px-3 text-sm font-bold text-ink">Install</button>
       <button onClick={dismiss} aria-label="Not now" className="flex h-10 w-10 items-center justify-center rounded-lg text-white/70"><X size={16} /></button>
     </div>

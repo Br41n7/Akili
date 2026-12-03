@@ -1,6 +1,6 @@
-# Akili Visual Learning Engine (Phase 1 + Phase 2)
+# Edvance Visual Learning Engine (Phase 1 + Phase 2)
 
-Structured, deterministic diagrams inside lessons. The model returns **JSON only**; Akili's own
+Structured, deterministic diagrams inside lessons. The model returns **JSON only**; Edvance's own
 components draw it. Nothing the model writes is ever executed or inserted as HTML.
 
 ## Flow

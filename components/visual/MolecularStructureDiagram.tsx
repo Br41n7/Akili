@@ -2,7 +2,7 @@
 import { moleculeLayout, wrapLabel, VIEW_W } from '@/lib/visual/layout';
 import { C, SvgText, ZoomFrame, type DiagramProps } from './shared';
 
-// Conventional element colours, softened to sit with Akili's palette.
+// Conventional element colours, softened to sit with Edvance's palette.
 const ELEMENT_FILL: Record<string, string> = { C: '#E5E7EB', H: '#FFFFFF', N: '#DCE3FF', O: '#FBD5D0', S: '#FBEFB0', P: '#FFE0B8' };
 
 /**

@@ -51,19 +51,13 @@ const list: TaskSpec[] = [
   { id: 'course_module', providers: GROQ_FIRST, input: 'text', validation: 'course_module', timeoutMs: HEAVY_MS, retries: 1, heavy: true, lowEffort: true, maxOutputTokens: 7000 },
   { id: 'study_guide', providers: GROQ_FIRST, input: 'text', validation: 'study_guide', timeoutMs: HEAVY_MS, retries: 1, heavy: true },
   { id: 'infographic', providers: GROQ_FIRST, input: 'text', validation: 'infographic', timeoutMs: BASE_MS, retries: 1 },
-  { id: 'slide_deck', providers: GROQ_FIRST, input: 'text', validation: 'slide_deck', timeoutMs: HEAVY_MS, retries: 1, heavy: true },
 
   // Routine text transformations: DeepSeek first when configured.
   { id: 'flashcard_qa', providers: GROQ_FIRST, input: 'text', validation: 'flashcard_qa', timeoutMs: BASE_MS, retries: 1, lowEffort: true },
   { id: 'mnemonic', providers: DEEPSEEK_FIRST, input: 'text', validation: 'mnemonic', timeoutMs: LIGHT_MS, retries: 1, lowEffort: true },
-  { id: 'shortcut', providers: DEEPSEEK_FIRST, input: 'text', validation: 'shortcut', timeoutMs: LIGHT_MS, retries: 1, lowEffort: true },
   { id: 'study_plan', providers: DEEPSEEK_FIRST, input: 'text', timeoutMs: LIGHT_MS, retries: 1, lowEffort: true },
 
   // Structure and reasoning.
-  { id: 'mind_map', providers: GROQ_FIRST, input: 'text', validation: 'mind_map', timeoutMs: BASE_MS, retries: 1 },
-  { id: 'knowledge_graph', providers: GROQ_FIRST, input: 'text', validation: 'knowledge_graph', timeoutMs: BASE_MS, retries: 1 },
-  { id: 'concept_battle', providers: GEMINI_FIRST, input: 'text', validation: 'concept_battle', timeoutMs: BASE_MS, retries: 1 },
-  { id: 'confusion', providers: GEMINI_FIRST, input: 'text', validation: 'confusion', timeoutMs: BASE_MS, retries: 1, lowEffort: true },
   { id: 'theory_feedback', providers: GEMINI_FIRST, input: 'text', validation: 'theory_feedback', timeoutMs: BASE_MS, retries: 1, lowEffort: true },
 
   // Images: only providers that can read them are ever tried.

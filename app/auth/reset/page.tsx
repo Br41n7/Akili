@@ -30,7 +30,7 @@ export default function ResetRequestPage() {
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2 mb-4">
             <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center"><GraduationCap size={20} className="text-white" /></div>
-            <span className="font-black text-xl">Akili</span>
+            <span className="font-black text-xl">Edvance</span>
           </Link>
           <h1 className="text-2xl font-black">Reset your password</h1>
           <p className="text-gray-500 text-sm mt-1">We will email you a link to choose a new one.</p>

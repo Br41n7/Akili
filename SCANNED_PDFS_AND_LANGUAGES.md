@@ -20,7 +20,7 @@
 - Translated now: project tabs, settings, project list header and buttons, landing "Sign in", course navigation buttons, sign in and
   sign up pages (with a small language switch), the Materials screen, Quiz (setup, questions, results), Exam (start, buttons, results
   headings) and Ask AI (empty state, input, send).
-  Still English: flashcards, plan, study tools, Get unstuck, Snap & Solve, new-project sheet, forgot/reset password pages, plans, most
+  Still English: flashcards, plan, study tools, Snap & Solve, new-project sheet, forgot/reset password pages, plans, most
   error messages and toasts, the quiz difficulty chips, exam question-type labels, landing text.
 ## Language of explanations (follows the learner's materials, not the interface)
 - With a project, the server samples the newest three documents (first 2,500 characters each), guesses their language

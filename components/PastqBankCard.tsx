@@ -30,7 +30,7 @@ export default function PastqBankCard({ bank, state, buyHref, projectId }: Props
           <p className="text-xs text-muted">You pay on PastQ. Come back here afterwards and this will change to Import.</p>
         </div>
       ) : (
-        <Link href={`/import?bank=${encodeURIComponent(bank.id)}`} className={buttonClasses('primary')}><Download size={16} /> Import into Akili</Link>
+        <Link href={`/import?bank=${encodeURIComponent(bank.id)}`} className={buttonClasses('primary')}><Download size={16} /> Import into Edvance</Link>
       )}
     </Surface>
   );

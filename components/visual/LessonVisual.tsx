@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { ImageIcon } from 'lucide-react';
+import { Download, Flag, ImageIcon } from 'lucide-react';
 import { Button, Skeleton } from '@/components/ui';
 import { errorMessage } from '@/lib/utils';
 import { matchCurated } from '@/lib/visual/curated';
@@ -8,7 +8,11 @@ import { readStoredVisual, type StoredVisual } from '@/lib/visual/lesson';
 import { requestLessonVisual, shouldConsiderVisual } from '@/lib/visual/planner';
 import { recordVisualAnswer, weakConceptsForLesson } from '@/lib/visual/adaptive';
 import VisualRenderer from './VisualRenderer';
-import ReportDiagram from '@/components/ReportDiagram';
+import ReportDiagram, { reportBody } from '@/components/ReportDiagram';
+import { sendFeedback } from '@/components/FeedbackForm';
+import { FigureCard, useMatchingFigures } from '@/components/LessonFigures';
+import { StaticVisual } from './VisualRenderer';
+import { pictureName, saveBlob } from '@/lib/download';
 
 interface Props {
   lesson: any;
@@ -26,7 +30,12 @@ const AUTO = process.env.NEXT_PUBLIC_AKILI_AUTO_VISUALS !== 'false';
  */
 export default function LessonVisual({ lesson, projectId, userId, region, persona, userGroqKey, level, onPersist }: Props) {
   const stored = readStoredVisual(lesson);
-  const [phase, setPhase] = useState<'idle' | 'loading' | 'failed'>('idle');
+  const [phase, setPhase] = useState<'idle' | 'loading' | 'failed' | 'declined'>('idle');
+  const [reported, setReported] = useState<'no' | 'sending' | 'sent' | 'error'>('no');
+  const [capturing, setCapturing] = useState(false);
+  const [saveErr, setSaveErr] = useState('');
+  const captureRef = useRef<HTMLDivElement>(null);
+  const matching = useMatchingFigures(projectId, lesson.content || '');
   const [error, setError] = useState('');
   const [simplifying, setSimplifying] = useState(false);
   const attempted = useRef<string | null>(null);
@@ -44,6 +53,7 @@ export default function LessonVisual({ lesson, projectId, userId, region, person
       region, projectId, userGroqKey,
     });
     const created_at = new Date().toISOString();
+    setPhase(decision.needs_visual ? 'idle' : 'declined');
     await onPersist(lesson.id, decision.needs_visual
       ? { status: 'ready', spec: decision.spec, created_at, simplified: simplify || weak.length > 0 }
       : { status: 'none', reason: decision.visual_reason, created_at });
@@ -51,7 +61,7 @@ export default function LessonVisual({ lesson, projectId, userId, region, person
 
   const run = async () => {
     setPhase('loading'); setError('');
-    try { await plan(); setPhase('idle'); }
+    try { await plan(); setPhase(p => (p === 'declined' ? p : 'idle')); setReported('no'); }
     catch (e) { setError(errorMessage(e, 'Could not prepare a diagram.')); setPhase('failed'); }
   };
 
@@ -68,6 +78,24 @@ export default function LessonVisual({ lesson, projectId, userId, region, person
     run();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lesson.id, eligible]);
+
+  // Draws the diagram alone (no buttons or quiz) off-screen, then saves it as a picture.
+  const download = async () => {
+    setSaveErr(''); setCapturing(true);
+    try {
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const node = captureRef.current; if (!node) throw new Error('not drawn');
+      const { toBlob } = await import('html-to-image');
+      const blob = await toBlob(node, { pixelRatio: 2, backgroundColor: '#FBFAF6', cacheBust: true }); if (!blob) throw new Error('empty');
+      saveBlob(blob, pictureName(lesson.title));
+    } catch { setSaveErr('Could not save the diagram as a picture on this device. Try a screenshot instead.'); }
+    setCapturing(false);
+  };
+  const report = async () => {
+    setReported('sending');
+    const err = await sendFeedback(reportBody({ lessonId: lesson.id, title: lesson.title, type: 'could not be created', note: `Error shown to the learner: ${error || 'none'}`, page: typeof window !== 'undefined' ? window.location.pathname : undefined }));
+    setReported(err ? 'error' : 'sent');
+  };
 
   const shown = stored?.status === 'ready' ? stored.spec : curated;
   if (shown) {
@@ -87,20 +115,35 @@ export default function LessonVisual({ lesson, projectId, userId, region, person
           setSimplifying(false);
         }}
       />
-      <ReportDiagram lessonId={lesson.id} lessonTitle={lesson.title} diagramType={(shown as any)?.visual_type} />
+      <div className="mt-2 flex flex-wrap items-center gap-x-4">
+        <button type="button" onClick={download} disabled={capturing} className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-biro disabled:opacity-60"><Download size={14} /> {capturing ? 'Saving…' : 'Download this diagram'}</button>
+        <ReportDiagram lessonId={lesson.id} lessonTitle={lesson.title} diagramType={(shown as any)?.visual_type} />
+      </div>
+      {saveErr && <p className="text-xs text-redpen" role="alert">{saveErr}</p>}
+      {capturing && <div aria-hidden="true" style={{ position: 'fixed', left: -10000, top: 0, width: 720 }}><div ref={captureRef} className="bg-paper p-4"><p className="mb-2 text-sm font-bold">{lesson.title}</p><StaticVisual visualSpec={shown} /></div></div>}
       </>
     );
   }
 
   // The gate is a cheap guess. A lesson it misses can still be drawn on request, at the cost of one AI request.
   const manualOnly = !stored && !curated && !gate.consider;
-  if (!eligible && !manualOnly) return null;
+  if (!eligible && !manualOnly && stored?.status !== 'none') return null;
   if (phase === 'loading') return <div aria-busy="true" aria-label="Preparing a diagram"><Skeleton className="h-40 w-full" /></div>;
-  if (phase === 'failed') {
+  if (phase === 'failed' || phase === 'declined' || (stored?.status === 'none' && phase === 'idle')) {
+    const failed = phase === 'failed';
     return (
-      <div className="flex items-center justify-between gap-3 rounded-xl bg-chalk p-3 text-sm text-muted" role="status">
-        <span>{error || 'No diagram this time.'} The lesson is unaffected.</span>
-        <Button variant="quiet" onClick={run}>Try again</Button>
+      <div className="space-y-3 rounded-xl bg-chalk p-3 text-sm" role="status" data-testid="visual-fallback">
+        <p className="text-muted">{failed ? `${error || 'No diagram this time.'} The lesson is unaffected.` : 'Edvance did not draw a diagram for this lesson because the text explains it well. You can still ask for one.'}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="quiet" onClick={run}><ImageIcon size={16} /> {failed ? 'Try again' : 'Draw one anyway'}</Button>
+          {failed && (reported === 'sent'
+            ? <span className="text-xs text-tick">Thank you. We got your report.</span>
+            : <Button variant="ghost" onClick={report} loading={reported === 'sending'}><Flag size={15} /> Report this problem</Button>)}
+        </div>
+        {failed && reported === 'error' && <p className="text-xs text-redpen" role="alert">The report could not be sent. Check your connection and tap again.</p>}
+        {matching.length > 0
+          ? <div><p className="text-xs font-bold text-muted">A picture from your own materials that fits this lesson:</p>{matching.slice(0, 3).map(f => <FigureCard key={f.id} fig={f} />)}</div>
+          : failed && <p className="text-xs text-muted">No picture in your uploaded files matched this lesson. Pictures are found when a PDF, PowerPoint or Word file is uploaded.</p>}
       </div>
     );
   }

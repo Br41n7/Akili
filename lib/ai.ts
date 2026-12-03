@@ -1,5 +1,5 @@
 /**
- * Akili AI layer (server only).
+ * Edvance AI layer (server only).
  *
  * - Providers are optional. Any provider without a key is skipped silently.
  * - Every provider call has its own timeout, and the whole request has a budget.

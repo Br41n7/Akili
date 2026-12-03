@@ -71,7 +71,7 @@ export default function UpdatePasswordPage() {
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2 mb-4">
             <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center"><GraduationCap size={20} className="text-white" /></div>
-            <span className="font-black text-xl">Akili</span>
+            <span className="font-black text-xl">Edvance</span>
           </Link>
           <h1 className="text-2xl font-black">Choose a new password</h1>
         </div>

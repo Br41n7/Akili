@@ -1,11 +1,11 @@
-# Akili API Reference (integration guide)
+# Edvance API Reference (integration guide)
 
 **Status:** This documents the current application API, not a public third-party API commitment. Most routes use the signed-in user's Supabase session cookie. External applications cannot call them as an anonymous public API; a supported external API-key/OAuth layer, versioning, and rate-limit policy would be needed before advertising public access.
 
 ## Base URL
 
 - Local: `http://localhost:3000`
-- Production: your deployed Akili origin.
+- Production: your deployed Edvance origin.
 
 ## Authentication
 
@@ -15,7 +15,7 @@ Unauthenticated requests generally return `401`. Authorization must be checked s
 
 ## `POST /api/ai/generate`
 
-Main AI generation endpoint used by Akili features.
+Main AI generation endpoint used by Edvance features.
 
 ### Request
 

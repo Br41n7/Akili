@@ -7,7 +7,7 @@
 - Not remembered: the "Check my understanding" quick questions (they are rebuilt on request).
 
 ## 2. Pictures from your own files, inside lessons
-- When a PDF, PowerPoint or Word file is uploaded in Materials, Akili finds its pictures **in the browser** (the existing figures finder, `lib/figure-browser.ts`) and saves up to 15 per file to the private `figures` bucket, in the background, one file at a time. The upload never waits for it and never fails because of it.
+- When a PDF, PowerPoint or Word file is uploaded in Materials, Edvance finds its pictures **in the browser** (the existing figures finder, `lib/figure-browser.ts`) and saves up to 15 per file to the private `figures` bucket, in the background, one file at a time. The upload never waits for it and never fails because of it.
 - `lib/lesson-figures.ts` places them. Lessons cite sources like `(Bio.pdf, page 12)`. A picture from page 12 is shown under the section (heading) that cites page 12, with "Figure from Bio.pdf, page 12", its printed caption if one was found, and "Shown with: <section heading>". If a page has several pictures and several sections cite it, they are handed out in reading order, so each part lands beside its own paragraph. Pictures from files with no page numbers (slides, Word) appear after the lesson only if the lesson cites that file.
 - "Explain this part" under a picture calls the existing vision task, counts against the daily AI allowance, and is labelled AI-drafted.
 - Deleting a file in Materials also deletes its pictures (`DELETE /api/figures?project_id=&source=`).

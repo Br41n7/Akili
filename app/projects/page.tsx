@@ -4,12 +4,28 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
-import { BookOpen, ChevronRight, LogOut, Plus, Settings, Trash2, Upload } from 'lucide-react';
+import { BookOpen, ChevronRight, LogOut, Plus, Settings, Trash2, Upload, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
 import NewProjectSheet from '@/components/NewProjectSheet';
-import { Button, Chip, ConfirmDialog, EmptyState, ErrorState, IconButton, ListSkeleton, Surface, Wordmark } from '@/components/ui';
+import { Button, Chip, ConfirmDialog, EmptyState, ErrorState, IconButton, ListSkeleton, Surface, TextInput, Wordmark } from '@/components/ui';
 import { levelLabel, levelOf, projectChips, projectSubject, type ProjectRecord } from '@/lib/project-context';
 import { formatDate } from '@/lib/utils';
+import { normaliseCode, validCode } from '@/lib/groups';
+
+/** For a classmate's code, typed or pasted (a full invite link works too). */
+function JoinWithCode() {
+  const router = useRouter();
+  const [open, setOpen] = useState(false); const [value, setValue] = useState('');
+  if (process.env.NEXT_PUBLIC_EDVANCE_GROUPS === 'false') return null;
+  const code = normaliseCode(value.split('/').pop() || '');
+  if (!open) return <button type="button" onClick={() => setOpen(true)} className="flex min-h-11 items-center gap-2 text-sm font-semibold text-biro"><Users size={16} /> Have a study group code?</button>;
+  return (
+    <Surface className="flex items-center gap-2 p-3">
+      <TextInput value={value} onChange={e => setValue(e.target.value)} placeholder="Paste the invite link or code" aria-label="Study group code" className="flex-1" />
+      <Button onClick={() => router.push(`/join/${code}`)} disabled={!validCode(code)}>Join</Button>
+    </Surface>
+  );
+}
 
 export default function ProjectsPage() {
   const { t } = useT();
@@ -68,6 +84,8 @@ export default function ProjectsPage() {
           <p className="mt-1 text-sm text-muted">One project for each subject or course you are working on.</p>
         </div>
 
+        <JoinWithCode />
+
         {status === 'loading' && <ListSkeleton rows={3} />}
 
         {status === 'error' && <ErrorState title="Your projects did not load" message="Check your connection, then try again." onRetry={load} />}
@@ -78,7 +96,7 @@ export default function ProjectsPage() {
             title="Start your first project"
             action={<Button onClick={() => setShowNew(true)}><Plus size={17} /> {t('projects.new')}</Button>}
           >
-            Pick your level, add your notes, and Akili builds lessons, quizzes and mock exams from them.
+            Pick your level, add your notes, and Edvance builds lessons, quizzes and mock exams from them.
           </EmptyState>
         )}
 
@@ -95,6 +113,7 @@ export default function ProjectsPage() {
                         <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
                           <Chip tone={levelOf(p) === 'secondary' ? 'marker' : 'biro'}>{levelLabel(p)}</Chip>
                           {p.source === 'pastq' && <Chip tone="tick">PastQ</Chip>}
+                          {(p as any).group_id && <Chip tone="marker">Study group</Chip>}
                         </div>
                         <h2 className="truncate text-lg font-bold leading-snug">{p.name}</h2>
                         <p className="mt-0.5 truncate text-sm text-muted">
@@ -121,7 +140,7 @@ export default function ProjectsPage() {
           <Surface className="flex flex-col gap-3 border-tick/30 bg-tick-wash p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-bold text-ink">Past questions for your exam</p>
-              <p className="text-sm text-ink/70">Browse PastQ question banks here. Free ones import in one tap; paid ones you buy on PastQ and import here. Akili then builds a course and topic analysis from them.</p>
+              <p className="text-sm text-ink/70">Browse PastQ question banks here. Free ones import in one tap; paid ones you buy on PastQ and import here. Edvance then builds a course and topic analysis from them.</p>
             </div>
             <Link href="/pastq" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-tick px-4 text-sm font-semibold text-white">
               <Upload size={16} /> Browse past questions

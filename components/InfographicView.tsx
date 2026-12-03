@@ -62,7 +62,7 @@ export const Poster = ({ g, innerRef }: { g: Infographic; innerRef?: React.Ref<H
           )}
         </div>
       </div>
-      <footer className="border-t pt-2 text-center text-[11px]" style={{ borderColor: '#DCE0E9', color: '#5B6480' }}>Made with Akili · check against your own notes</footer>
+      <footer className="border-t pt-2 text-center text-[11px]" style={{ borderColor: '#DCE0E9', color: '#5B6480' }}>Made with Edvance · check against your own notes</footer>
     </div>
   );
 };

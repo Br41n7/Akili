@@ -1,4 +1,4 @@
-/** Pure helpers for browsing PastQ question banks inside Akili. Buying stays on PastQ; importing happens here. */
+/** Pure helpers for browsing PastQ question banks inside Edvance. Buying stays on PastQ; importing happens here. */
 import { isFreeBank } from '@/lib/pastq-access';
 
 export interface LibraryBank {

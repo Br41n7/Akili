@@ -1,5 +1,7 @@
 'use client';
 import LessonBody from '@/components/LessonFigures';
+import LessonAsk from '@/components/LessonAsk';
+import LessonDiscussion from '@/components/LessonDiscussion';
 import { continueLabel, endsModule } from '@/lib/course-nav';
 import { useT } from '@/components/I18n';
 import AfterActivity from '@/components/AfterActivity';
@@ -192,7 +194,7 @@ export default function CourseView({ projectId, userId, region, persona, userGro
     setShowRebuild(false); setGenerating(true); setGenError('');
     try {
       const { sources, coverage } = usable(await loadSources(), opts.sourceIds);
-      if (!sources.length) { setGenError('Add at least one document or note in Materials first. Akili builds the course from what you add.'); return; }
+      if (!sources.length) { setGenError('Add at least one document or note in Materials first. Edvance builds the course from what you add.'); return; }
       const clean = { ...opts, depth: depthAllowed(opts.depth, deepOn) ? opts.depth : 'standard' as const, goals: cleanGoals(opts.goals), web: webOn };
       const size = sizeFor(clean.depth, totalChars(sources), !!clean.goals);
       if (coverage.truncated) toast(coverageNotice(coverage, { upgradePages: caps.plan === 'pro' ? 0 : pagesOf(pro.limits.course_material_chars) }), { duration: 9000 });
@@ -316,7 +318,7 @@ export default function CourseView({ projectId, userId, region, persona, userGro
     return (
       <div className="space-y-4 p-4">
         <EmptyState icon={<GraduationCap size={22} />} title="Build your course">
-          Akili reads the notes and documents in Materials and turns them into lessons, worked examples and practice questions. It writes an outline first, then each module.
+          Edvance reads the notes and documents in Materials and turns them into lessons, worked examples and practice questions. It writes an outline first, then each module.
         </EmptyState>
         <Surface className="p-4"><CourseBuildForm materials={materials} notice={notice} truncated={cover.truncated} deepAllowed={deepOn} webAvailable={webOn} value={opts} onChange={setOpts} onSubmit={generate} submitLabel="Build course" /></Surface>
         {genError && <ErrorState title="No course yet" message={genError} onRetry={genError.includes('Materials') ? undefined : generate} />}
@@ -426,6 +428,10 @@ export default function CourseView({ projectId, userId, region, persona, userGro
             )}
           </section>
         )}
+
+        <LessonAsk projectId={projectId} userId={userId} region={region} persona={persona} courseId={course?.id} lesson={{ id: active.id, title: active.title, content: active.content || '' }} />
+
+        {(project as any)?.group_id && <LessonDiscussion groupId={(project as any).group_id} userId={userId} isOwner={(project as any).user_id === userId} lessonId={active.id} lessonTitle={active.title} />}
 
         <div className="space-y-2 pt-2">
           <Button block variant={isDone ? 'quiet' : 'primary'} disabled={isDone} onClick={() => markComplete(active.id)}>

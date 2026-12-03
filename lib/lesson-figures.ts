@@ -3,7 +3,7 @@
  * Pure text logic (no browser, no network) so it can be tested. A lesson cites its sources like "(Bio.pdf, page 12)".
  * A picture saved from page 12 of Bio.pdf is shown under the section that cites that page. A page with several pictures
  * hands them out in reading order to the sections that cite it, so each part of a multi-picture page lands beside the
- * paragraph about it. Pictures are whole images as found in the file: Akili does not cut one picture into pieces.
+ * paragraph about it. Pictures are whole images as found in the file: Edvance does not cut one picture into pieces.
  */
 export interface LessonFigure { id: string; source_name: string | null; page: number | null; caption: string | null; url: string | null; created_at?: string; explanation?: any }
 export interface Section { heading: string; markdown: string; figures: LessonFigure[] }

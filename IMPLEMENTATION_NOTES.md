@@ -1,4 +1,4 @@
-# Akili implementation update
+# Edvance implementation update
 
 ## Deployment fix
 - Split Supabase clients into `lib/supabase/client.ts`, `server.ts`, and `admin.ts`.
@@ -17,7 +17,7 @@
 ## Regional context
 - Region has broad defaults, but user-provided familiar foods, transport, and everyday objects are merged into the AI context.
 - Users can edit their familiar context from Learning Profile.
-- Akili is instructed not to force one cultural example on everyone.
+- Edvance is instructed not to force one cultural example on everyone.
 
 ## Research
 - Research Lab includes deterministic local cleanup first, which consumes zero AI calls.

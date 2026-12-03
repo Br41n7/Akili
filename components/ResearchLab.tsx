@@ -89,7 +89,7 @@ ${source.slice(0, 18000)}`;
       <Surface className="space-y-3 p-4">
         <div>
           <p className="text-sm font-bold">Originality editor</p>
-          <p className="mt-0.5 text-xs text-muted">Paste your own draft. Akili removes filler and AI-sounding phrasing and helps you say it in your own words. It is not a plagiarism or AI-detector bypass.</p>
+          <p className="mt-0.5 text-xs text-muted">Paste your own draft. Edvance removes filler and AI-sounding phrasing and helps you say it in your own words. It is not a plagiarism or AI-detector bypass.</p>
         </div>
         <TextArea value={text} onChange={e => setText(e.target.value)} rows={8} placeholder="Paste your research notes or draft here" className="resize-y py-3" />
         <div className="flex flex-wrap gap-2">

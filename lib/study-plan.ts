@@ -9,7 +9,7 @@
  *   learning days       lessons in course order; every 6th day is a catch-up day with no new material
  */
 export type TaskType = 'lesson' | 'weak' | 'revise' | 'flashcards' | 'mock' | 'exam';
-export type TaskTab = 'course' | 'quiz' | 'flashcards' | 'exam' | 'help';
+export type TaskTab = 'course' | 'quiz' | 'flashcards' | 'exam' | 'ask';
 export type DayKind = 'learn' | 'catchup' | 'revise' | 'mock' | 'eve' | 'exam';
 
 export interface PlanTask { id: string; type: TaskType; title: string; minutes: number; tab: TaskTab; lessonId?: string; concept?: string }
@@ -137,7 +137,7 @@ export function generatePlan(input: PlanInput): { ok: true; plan: Plan } | { ok:
     if (mockAt.has(i)) { days.push({ date, kind: 'mock', tasks: [task(date, 0, { type: 'mock', title: 'Timed mock exam, then review what you missed', minutes: Math.min(minutesPerDay, 90), tab: 'exam' })] }); return; }
     const tasks: PlanTask[] = []; let used = 0;
     const add = (t: Omit<PlanTask, 'id'>) => { if (!tasks.length || used + t.minutes <= minutesPerDay) { tasks.push(task(date, tasks.length, t)); used += t.minutes; } };
-    if (weak.length) { const w = weak[i % weak.length]; add({ type: 'weak', title: `Practise: ${w.concept}`, minutes: 20, tab: w.mastery < 0.25 ? 'help' : 'quiz', concept: w.concept }); }
+    if (weak.length) { const w = weak[i % weak.length]; add({ type: 'weak', title: `Practise: ${w.concept}`, minutes: 20, tab: w.mastery < 0.25 ? 'ask' : 'quiz', concept: w.concept }); }
     if (modules.length) { const mo = modules[i % modules.length]; add({ type: 'revise', title: `Recap: ${mo.name}`, minutes: 20, tab: 'course', lessonId: mo.firstLessonId }); }
     add({ type: 'flashcards', title: 'Review your flashcards', minutes: FLASH_MIN, tab: 'flashcards' });
     days.push({ date, kind: 'revise', tasks });

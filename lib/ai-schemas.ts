@@ -200,118 +200,10 @@ export function normalizeStudyGuide(data: unknown): Validation<Obj> {
   });
 }
 
-export const MIN_SLIDES = 3;
-export const MAX_SLIDES = 20;
-
-export function normalizeSlideDeck(data: unknown): Validation<Obj> {
-  if (!isObj(data)) return fail('expected a slide deck object');
-  const slides: Obj[] = [];
-  (Array.isArray(data.slides) ? data.slides : []).forEach((raw: unknown) => {
-    if (!isObj(raw) || slides.length >= MAX_SLIDES) return;
-    const title = clip(raw.title, 100);
-    const bullets = strList(raw.bullets).map(b => b.slice(0, 180)).slice(0, 6);
-    if (!title || !bullets.length) return;
-    slides.push({ title, bullets, speaker_notes: clip(raw.speaker_notes ?? raw.notes, 800), visual_hint: clip(raw.visual_hint, 200) });
-  });
-  if (slides.length < MIN_SLIDES) return fail(`the deck needs at least ${MIN_SLIDES} slides, each with a title and bullet points`);
-  return ok({ title: clip(data.title, 120) || 'Slide deck', subtitle: clip(data.subtitle, 160), slides });
-}
-
 
 // ── Mind map and knowledge graph ──────────────────────────────────────────────
 
-export function normalizeMindMap(data: unknown): Validation<Obj> {
-  if (!isObj(data)) return fail('expected a mind map object');
-  const seen = new Set<string>();
-  const branches: Obj[] = [];
-  (Array.isArray(data.branches) ? data.branches : []).forEach((raw: unknown) => {
-    if (!isObj(raw) || branches.length >= 8) return;
-    const label = clip(raw.label ?? raw.title, 60);
-    if (!label || seen.has(label.toLowerCase())) return;
-    seen.add(label.toLowerCase());
-    const kids = new Set<string>();
-    const children: Obj[] = [];
-    (Array.isArray(raw.children) ? raw.children : []).forEach((c: unknown) => {
-      const o = isObj(c) ? c : { label: c };
-      const l = clip(o.label ?? o.title, 70);
-      if (!l || kids.has(l.toLowerCase()) || children.length >= 4) return;
-      kids.add(l.toLowerCase());
-      children.push({ label: l, note: clip(o.note, 200) });
-    });
-    branches.push({ label, note: clip(raw.note, 200), children });
-  });
-  if (branches.length < 3) return fail('the mind map needs at least 3 distinct branches');
-  const center = clip(data.center, 60) || clip(data.title, 60);
-  if (!center) return fail('the mind map needs a central idea');
-  return ok({ title: clip(data.title, 100) || center, center, branches });
-}
-
-export function normalizeKnowledgeGraph(data: unknown): Validation<Obj> {
-  if (!isObj(data)) return fail('expected a knowledge graph object');
-  const nodes: Obj[] = []; const ids = new Set<string>(); const labels = new Set<string>();
-  (Array.isArray(data.nodes) ? data.nodes : []).forEach((raw: unknown) => {
-    if (!isObj(raw) || nodes.length >= 14) return;
-    const id = str(raw.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24);
-    const label = clip(raw.label ?? raw.name, 60);
-    if (!id || !label || ids.has(id) || labels.has(label.toLowerCase())) return;
-    ids.add(id); labels.add(label.toLowerCase()); nodes.push({ id, label });
-  });
-  if (nodes.length < 4) return fail('the graph needs at least 4 distinct concepts');
-  const edges: Obj[] = []; const pairs = new Set<string>();
-  (Array.isArray(data.edges) ? data.edges : []).forEach((raw: unknown) => {
-    if (!isObj(raw) || edges.length >= 28) return;
-    const from = str(raw.from ?? raw.source).replace(/[^A-Za-z0-9_-]/g, '');
-    const to = str(raw.to ?? raw.target).replace(/[^A-Za-z0-9_-]/g, '');
-    const relation = clip(raw.relation ?? raw.label, 40);
-    if (!ids.has(from) || !ids.has(to) || from === to || !relation) return;
-    const key = `${from}>${to}>${relation.toLowerCase()}`;
-    if (pairs.has(key)) return;
-    pairs.add(key); edges.push({ from, to, relation });
-  });
-  if (edges.length < 3) return fail('the graph needs at least 3 valid relationships between its concepts');
-  // Drop concepts nothing connects to, then require enough to remain.
-  const used = new Set(edges.flatMap(e => [e.from, e.to]));
-  const kept = nodes.filter(n => used.has(n.id));
-  if (kept.length < 4) return fail('too few concepts are connected');
-  return ok({ title: clip(data.title, 100) || 'Knowledge graph', nodes: kept, edges });
-}
-
-
 // ── Confusion recovery and shortcuts ─────────────────────────────────────────
-
-export function normalizeConfusion(data: unknown): Validation<Obj> {
-  if (!isObj(data)) return fail('expected an explanation object');
-  const explanation = clip(data.simple_explanation ?? data.explanation, 1200);
-  if (explanation.length < 20) return fail('the explanation is missing or too short');
-  const steps = (Array.isArray(data.steps) ? data.steps : []).flatMap((st: unknown) => {
-    const o = isObj(st) ? st : { text: st };
-    const text = clip(o.text, 500); return text ? [{ title: clip(o.title, 80), text }] : [];
-  }).slice(0, 6);
-  if (steps.length < 2) return fail('the explanation needs at least 2 steps');
-  const check = isObj(data.check) ? data.check : {};
-  const question = clip(check.question, 400), answer = clip(check.answer, 400);
-  if (!question || !answer) return fail('the self-check needs a question and an answer');
-  return ok({
-    likely_confusion: clip(data.likely_confusion, 400), simple_explanation: explanation, analogy: clip(data.analogy, 500),
-    steps, check: { question, answer }, if_still_stuck: clip(data.if_still_stuck, 300),
-  });
-}
-
-export function normalizeShortcuts(data: unknown): Validation<Obj> {
-  if (!isObj(data)) return fail('expected a shortcuts object');
-  const methods = (Array.isArray(data.methods) ? data.methods : []).flatMap((raw: unknown) => {
-    if (!isObj(raw)) return [];
-    const ex = isObj(raw.example) ? raw.example : {};
-    const name = clip(raw.name, 100), steps = strList(raw.steps).map(x => x.slice(0, 300)).slice(0, 6);
-    const problem = clip(ex.problem, 300), answer = clip(ex.answer, 200);
-    // A method without a worked example and answer cannot be trusted or checked by the learner.
-    if (!name || steps.length < 2 || !problem || !answer) return [];
-    return [{ name, when_to_use: clip(raw.when_to_use, 400), steps, example: { problem, working: strList(ex.working).map(x => x.slice(0, 250)).slice(0, 8), answer }, watch_out: clip(raw.watch_out, 300) }];
-  }).slice(0, 3);
-  if (!methods.length) return fail('no method had a name, steps and a worked example with an answer');
-  return ok({ topic: clip(data.topic, 120), methods });
-}
-
 
 // ── SnapSolve and Concept Battle ─────────────────────────────────────────────
 
@@ -347,34 +239,6 @@ export function normalizeSnapSolve(data: unknown): Validation<Obj> {
 }
 
 export const BATTLE_ANSWERS = ['a', 'b', 'both', 'neither'] as const;
-
-export function normalizeConceptBattle(data: unknown): Validation<Obj> {
-  if (!isObj(data)) return fail('expected a battle object');
-  const concepts = strList(data.concepts).map(c => c.slice(0, 60));
-  if (concepts.length !== 2 || concepts[0].toLowerCase() === concepts[1].toLowerCase()) return fail('a battle needs exactly two different concepts');
-  const comparison = (Array.isArray(data.comparison) ? data.comparison : []).flatMap((r: unknown) => {
-    if (!isObj(r)) return [];
-    const feature = clip(r.feature, 80), a = clip(r.concept1 ?? r.a, 300), b = clip(r.concept2 ?? r.b, 300);
-    return feature && a && b ? [{ feature, a, b }] : [];
-  }).slice(0, 6);
-  if (comparison.length < 3) return fail('the comparison needs at least 3 rows');
-  const seen = new Set<string>();
-  const rounds = (Array.isArray(data.rounds) ? data.rounds : []).flatMap((r: unknown) => {
-    if (!isObj(r)) return [];
-    const statement = clip(r.statement, 300);
-    const raw = str(r.answer).toLowerCase();
-    // Accept the concept's own name as the answer too.
-    const answer = raw === concepts[0].toLowerCase() ? 'a' : raw === concepts[1].toLowerCase() ? 'b' : raw;
-    if (!statement || !(BATTLE_ANSWERS as readonly string[]).includes(answer) || seen.has(statement.toLowerCase())) return [];
-    seen.add(statement.toLowerCase());
-    return [{ statement, answer, explanation: clip(r.explanation, 400) }];
-  }).slice(0, 6);
-  if (rounds.length < 3) return fail('the battle needs at least 3 valid rounds');
-  // Rounds that all have one answer teach nothing about telling the concepts apart.
-  if (new Set(rounds.map(r => r.answer)).size < 2) return fail('the rounds must not all have the same answer');
-  return ok({ title: clip(data.title, 120) || `${concepts[0]} vs ${concepts[1]}`, concepts, comparison, analogy: clip(data.analogy, 500), scenario: clip(data.scenario, 500), rounds });
-}
-
 
 // ── Infographic ──────────────────────────────────────────────────────────────
 
@@ -678,45 +542,8 @@ export const StudyGuideSchema = z.object({
   common_mistakes: zList,
 });
 
-export const SlideDeckSchema = z.object({
-  title: z.string().min(1),
-  subtitle: zText,
-  slides: z.array(z.object({ title: z.string().min(1), bullets: z.array(z.string().min(1)).min(1).max(6), speaker_notes: zText, visual_hint: zText })).min(3).max(20),
-});
-
-
-export const MindMapSchema = z.object({
-  title: z.string().min(1), center: z.string().min(1),
-  branches: z.array(z.object({ label: z.string().min(1), note: zText, children: z.array(z.object({ label: z.string().min(1), note: zText })).max(4) })).min(3).max(8),
-});
-export const KnowledgeGraphSchema = z.object({
-  title: z.string().min(1),
-  nodes: z.array(z.object({ id: z.string().min(1), label: z.string().min(1) })).min(4).max(14),
-  edges: z.array(z.object({ from: z.string().min(1), to: z.string().min(1), relation: z.string().min(1) })).min(3).max(28),
-});
-
-
-export const ConfusionSchema = z.object({
-  likely_confusion: zText, simple_explanation: z.string().min(20), analogy: zText,
-  steps: z.array(z.object({ title: zText, text: z.string().min(1) })).min(2).max(6),
-  check: z.object({ question: z.string().min(1), answer: z.string().min(1) }), if_still_stuck: zText,
-});
-export const ShortcutsSchema = z.object({
-  topic: zText,
-  methods: z.array(z.object({ name: z.string().min(1), when_to_use: zText, steps: z.array(z.string().min(1)).min(2).max(6), example: z.object({ problem: z.string().min(1), working: zList, answer: z.string().min(1) }), watch_out: zText })).min(1).max(3),
-});
-
-
 export const SnapReadSchema = z.object({ question_text: zText, diagram_description: zText, subject_guess: zText, legible: z.boolean(), confidence: z.enum(['high', 'medium', 'low']), uncertain: zList });
 export const SnapSolveSchema = z.object({ problem_type: zText, concept: z.string().min(1), explanation: zText, solution_steps: zList, final_answer: zText, shortcut_method: zText, common_mistakes: zList });
-export const ConceptBattleSchema = z.object({
-  title: z.string().min(1), concepts: z.array(z.string().min(1)).length(2),
-  comparison: z.array(z.object({ feature: z.string().min(1), a: z.string().min(1), b: z.string().min(1) })).min(3).max(6),
-  analogy: zText, scenario: zText,
-  rounds: z.array(z.object({ statement: z.string().min(1), answer: z.enum(['a', 'b', 'both', 'neither']), explanation: zText })).min(3).max(6),
-});
-
-
 export const InfographicSchema = z.object({
   title: z.string().min(1), subtitle: zText,
   sections: z.array(z.object({ heading: z.string().min(1), bullets: z.array(z.object({ text: z.string().min(1), sub: zList })).min(1).max(7) })).min(3).max(8),
@@ -734,15 +561,9 @@ export const SCHEMAS: Record<string, z.ZodTypeAny> = {
   quick_check: questionsSchema(1),
   quiz_custom: questionsSchema(1),
   study_guide: StudyGuideSchema,
-  slide_deck: SlideDeckSchema,
-  mind_map: MindMapSchema,
-  confusion: ConfusionSchema,
   infographic: InfographicSchema,
   snap_read: SnapReadSchema,
   snap_solve: SnapSolveSchema,
-  concept_battle: ConceptBattleSchema,
-  shortcut: ShortcutsSchema,
-  knowledge_graph: KnowledgeGraphSchema,
   theory_feedback: z.object({ covered: z.array(z.number().int().min(0)), feedback: z.string().min(5), improvement: zText }).passthrough(),
   mnemonic: z.object({ mnemonic: z.string().min(1), explanation: zText, breakdown: z.array(z.object({ letter: z.string().min(1), item: z.string().min(1) })) }),
   flashcard: z.object({ mnemonic: z.string().min(1), explanation: zText }).passthrough(),
@@ -776,15 +597,9 @@ const RAW_VALIDATORS: Record<string, (data: unknown) => Validation<unknown>> = {
   quick_check: questionSet(1, 'q'),
   quiz_custom: questionSet(1, 'q'),
   study_guide: normalizeStudyGuide,
-  slide_deck: normalizeSlideDeck,
-  mind_map: normalizeMindMap,
-  confusion: normalizeConfusion,
   infographic: normalizeInfographic,
   snap_read: normalizeSnapRead,
   snap_solve: normalizeSnapSolve,
-  concept_battle: normalizeConceptBattle,
-  shortcut: normalizeShortcuts,
-  knowledge_graph: normalizeKnowledgeGraph,
   theory_feedback: theoryFeedback,
   flashcard,
   flashcard_qa: flashcardQa,

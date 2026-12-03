@@ -33,7 +33,7 @@ export default function FeedbackForm() {
       <div><h2 className="text-base font-bold">Send feedback</h2><p className="text-sm text-muted">What is working, what is confusing, what is missing? Short is fine.</p></div>
       <ChoiceChips label="Type of feedback" value={kind} onChange={v => setKind(v as typeof kind)} options={[{ value: 'general', label: 'General' }, { value: 'idea', label: 'Idea' }, { value: 'bug', label: 'Problem' }]} />
       <div>
-        <p className="mb-1 text-sm font-bold">How is Akili for you so far? <span className="font-normal text-muted">(optional)</span></p>
+        <p className="mb-1 text-sm font-bold">How is Edvance for you so far? <span className="font-normal text-muted">(optional)</span></p>
         <div className="flex gap-1" role="radiogroup" aria-label="Rating out of 5">
           {[1, 2, 3, 4, 5].map(n => (
             <button key={n} type="button" role="radio" aria-checked={stars === n} aria-label={`${n} star${n > 1 ? 's' : ''}`} onClick={() => setStars(stars === n ? 0 : n)} className="flex h-11 w-11 items-center justify-center rounded-lg">

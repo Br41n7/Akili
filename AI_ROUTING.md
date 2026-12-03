@@ -31,7 +31,7 @@ a request with a key may use only that key.
 `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENAI_API_KEY`, `DEEPSEEK_API_KEY` (all optional, at least one needed). **DeepSeek is on hold**: its key is ignored unless `AI_ENABLE_DEEPSEEK=true`,
 `GEMINI_MODEL`, `GROQ_MODEL`, `OPENAI_MODEL`, `DEEPSEEK_MODEL`, `GROQ_VISION_MODEL`, `GEMINI_VISION_MODEL` (a stronger Gemini model used only for pictures; text tasks keep `GEMINI_MODEL`),
 `AI_PROVIDER_ORDER` (operator override for every task), `AI_TIMEOUT_MS`, `AI_TOTAL_BUDGET_MS`.
-DeepSeek is preferred for routine text tasks (`mnemonic`, `shortcut`, `study_plan`) only when its key is set.
+DeepSeek is preferred for routine text tasks (`mnemonic`, `study_plan`) only when its key is set.
 It sends the prompt to a separate third-party API.
 
 ## Tests

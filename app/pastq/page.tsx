@@ -12,7 +12,7 @@ const PASTQ_URL = process.env.NEXT_PUBLIC_PASTQ_URL || 'https://pastq.co';
 const BUY_TEMPLATE = process.env.NEXT_PUBLIC_PASTQ_BANK_URL;
 const EXAMS = ['ALL', 'WAEC', 'JAMB', 'NECO', 'KCSE', 'OTHER'] as const;
 
-/** Browse PastQ question banks without leaving Akili. Free banks import here; paid banks are bought on PastQ, then imported here. */
+/** Browse PastQ question banks without leaving Edvance. Free banks import here; paid banks are bought on PastQ, then imported here. */
 export default function PastqLibrary() {
   const router = useRouter();
   const [banks, setBanks] = useState<LibraryBank[]>([]);

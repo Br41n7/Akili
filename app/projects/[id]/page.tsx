@@ -4,7 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import {
-  ArrowLeft, BarChart3, BookOpen, Brain, CalendarDays, Camera, Lightbulb, FileText, GraduationCap, HelpCircle, MessageSquare,
+  ArrowLeft, BarChart3, BookOpen, Brain, CalendarDays, Camera, FileText, Users, GraduationCap, HelpCircle, MessageSquare,
   MoreHorizontal, LayoutGrid, ShieldAlert, Sparkles, X, Zap, Image as ImageIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -15,7 +15,6 @@ import QuizMode from '@/components/QuizMode';
 import ExamMode from '@/components/ExamMode';
 import Flashcards from '@/components/Flashcards';
 import StudyTools from '@/components/StudyTools';
-import HelpTools from '@/components/HelpTools';
 import SnapSolve from '@/components/SnapSolve';
 import AskAI from '@/components/AskAI';
 import TopicAnalysis from '@/components/TopicAnalysis';
@@ -29,31 +28,35 @@ import ProjectSidebar from '@/components/ProjectSidebar';
 import { useT } from '@/components/I18n';
 import ProjectHome from '@/components/ProjectHome';
 import type { MessageKey } from '@/lib/i18n/messages';
+import GroupView from '@/components/GroupView';
+import { FEATURES, enabled, primaryIds, resolveTab, type FeatureId } from '@/lib/features';
 
-type Tab = 'home' | 'materials' | 'course' | 'quiz' | 'exam' | 'flashcards' | 'study' | 'help' | 'snap' | 'ask' | 'analysis' | 'progress' | 'research' | 'plan' | 'figures';
+type Tab = FeatureId;
 
 interface TabDef { id: Tab; label: string; icon: React.ComponentType<{ size?: number; strokeWidth?: number }>; desc: string }
 
-const TABS: TabDef[] = [
-  { id: 'home', label: 'Home', icon: LayoutGrid, desc: 'Everything you can do in this project' },
-  { id: 'materials', label: 'Materials', icon: FileText, desc: 'Notes and documents' },
-  ...(process.env.NEXT_PUBLIC_AKILI_FIGURES === 'true' ? [{ id: 'figures' as const, label: 'Figures', icon: ImageIcon, desc: 'Diagrams from your own materials' }] : []),
-  { id: 'course', label: 'Course', icon: GraduationCap, desc: 'Lessons built from your materials' },
-  { id: 'quiz', label: 'Quiz', icon: HelpCircle, desc: 'Practice that adapts to you' },
-  { id: 'exam', label: 'Exam', icon: ShieldAlert, desc: 'Timed mock exam' },
-  { id: 'ask', label: 'Ask AI', icon: MessageSquare, desc: 'Ask questions about your notes' },
-  { id: 'flashcards', label: 'Flashcards', icon: Sparkles, desc: 'Memory aids' },
-  { id: 'snap', label: 'Snap & Solve', icon: Camera, desc: 'Photograph a question' },
-  { id: 'help', label: 'Get unstuck', icon: Lightbulb, desc: 'Simple explanations and quick methods' },
-  { id: 'plan', label: 'Plan', icon: CalendarDays, desc: 'Study timetable until your exam' },
-  { id: 'study', label: 'Study', icon: BookOpen, desc: 'Guides, slides, mind maps' },
-  { id: 'analysis', label: 'Topic analysis', icon: BarChart3, desc: 'What comes up most' },
-  { id: 'progress', label: 'Progress', icon: Brain, desc: 'Strong and weak concepts' },
-  { id: 'research', label: 'Research', icon: Zap, desc: 'Editing and facts' },
-];
+/** Name, icon and one line for every feature. A Record, so TypeScript fails the build if a feature in lib/features.ts has no entry. */
+const LOOK: Record<FeatureId, Omit<TabDef, 'id'>> = {
+  home: { label: 'Home', icon: LayoutGrid, desc: 'Everything you can do in this project' },
+  materials: { label: 'Materials', icon: FileText, desc: 'Notes and documents' },
+  figures: { label: 'Figures', icon: ImageIcon, desc: 'Diagrams from your own materials' },
+  course: { label: 'Course', icon: GraduationCap, desc: 'Lessons built from your materials' },
+  quiz: { label: 'Quiz', icon: HelpCircle, desc: 'Practice that adapts to you' },
+  exam: { label: 'Exam', icon: ShieldAlert, desc: 'Timed mock exam' },
+  ask: { label: 'Ask AI', icon: MessageSquare, desc: 'Ask, get a simple explanation or a quick method' },
+  flashcards: { label: 'Flashcards', icon: Sparkles, desc: 'Memory aids' },
+  snap: { label: 'Snap & Solve', icon: Camera, desc: 'Photograph a question' },
+  plan: { label: 'Plan', icon: CalendarDays, desc: 'Study timetable until your exam' },
+  study: { label: 'Study', icon: BookOpen, desc: 'Study guides and infographics' },
+  analysis: { label: 'Topic analysis', icon: BarChart3, desc: 'What comes up most' },
+  progress: { label: 'Progress', icon: Brain, desc: 'Strong and weak concepts' },
+  group: { label: 'Study group', icon: Users, desc: 'Study with classmates' },
+  research: { label: 'Research', icon: Zap, desc: 'Editing and facts' },
+};
+const TABS: TabDef[] = enabled(FEATURES).map(f => ({ id: f.id, ...LOOK[f.id] }));
 
-/** The four tabs on the phone bottom bar. Everything else lives under "More". */
-const PRIMARY: Tab[] = ['home', 'course', 'quiz', 'exam'];
+/** The tabs on the phone bottom bar (four slots plus "More"). Everything else lives under "More". */
+const PRIMARY: Tab[] = primaryIds(FEATURES);
 
 export default function ProjectPage() {
   const params = useParams();
@@ -89,7 +92,8 @@ export default function ProjectPage() {
       const { data: course } = await supabase.from('courses').select('id').eq('project_id', projectId).limit(1).maybeSingle();
       // A link such as ?tab=flashcards (reminders, the import page) wins over the default landing tab.
       const wanted = new URLSearchParams(window.location.search).get('tab');
-      if (wanted && TABS.some(t => t.id === wanted)) setTab(wanted as Tab);
+      const target = resolveTab(wanted);
+      if (target) setTab(target);
       else if (course) setTab('course');
       setStatus('ready');
     } catch {
@@ -127,13 +131,14 @@ export default function ProjectPage() {
   const persona = profile?.persona || 'friendly';
   const isPrimary = PRIMARY.includes(tab);
   const L = TABS.map(t => ({ ...t, label: tr(`tab.${t.id}` as MessageKey) === `tab.${t.id}` ? t.label : tr(`tab.${t.id}` as MessageKey), desc: tr(`tabdesc.${t.id}` as MessageKey) === `tabdesc.${t.id}` ? t.desc : tr(`tabdesc.${t.id}` as MessageKey) }));
-  const active = L.find(t => t.id === tab)!;
+  const go = (id: string) => setTab(resolveTab(id) ?? 'home');
+  const active = L.find(t => t.id === tab) ?? L[0];
   const chips = projectChips(project);
   const subject = projectSubject(project);
 
   return (
     <div className="flex min-h-dvh">
-      <ProjectSidebar items={L} active={tab} onSelect={setTab} projectName={project.name} />
+      <ProjectSidebar items={L} active={tab} onSelect={go} projectName={project.name} />
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
       <header className="pt-safe sticky top-0 z-40 border-b border-rule bg-paper">
         <div className="mx-auto flex h-14 max-w-3xl items-center gap-1 px-2">
@@ -174,19 +179,19 @@ export default function ProjectPage() {
       </header>
 
       <main className="mx-auto w-full max-w-3xl flex-1 pb-28 md:pb-10">
-        {tab === 'home' && <ProjectHome projectId={projectId} userId={user.id} onGoTo={t => setTab(t as Tab)} tools={Object.fromEntries(L.map(x => [x.id, { label: x.label, icon: x.icon, desc: x.desc }]))} />}
+        {tab === 'home' && <ProjectHome projectId={projectId} userId={user.id} onGoTo={go} tools={Object.fromEntries(L.map(x => [x.id, { label: x.label, icon: x.icon, desc: x.desc }]))} />}
         {tab === 'materials' && <Materials projectId={projectId} userId={user.id} />}
         {tab === 'figures' && <FiguresView projectId={projectId} />}
-        {tab === 'course' && <CourseView projectId={projectId} userId={user.id} region={region} persona={persona} userGroqKey={userGroqKey} onGoToMaterials={() => setTab('materials')} onGoTo={t => setTab(t as Tab)} />}
+        {tab === 'course' && <CourseView projectId={projectId} userId={user.id} region={region} persona={persona} userGroqKey={userGroqKey} onGoToMaterials={() => setTab('materials')} onGoTo={go} />}
         {tab === 'analysis' && <TopicAnalysis projectId={projectId} examType={project.exam_board || project.exam_type || undefined} isSecondary={levelOf(project) === 'secondary'} />}
-        {tab === 'plan' && <PlanView projectId={projectId} userId={user.id} onGoTo={t => setTab(t as Tab)} />}
-        {tab === 'progress' && <LearningProgress projectId={projectId} userId={user.id} onGoTo={t => setTab(t as Tab)} />}
-        {tab === 'quiz' && <QuizMode projectId={projectId} userId={user.id} region={region} persona={persona} onGoToMaterials={() => setTab('materials')} onGoTo={t => setTab(t as Tab)} />}
-        {tab === 'exam' && <ExamMode projectId={projectId} userId={user.id} region={region} persona={persona} onGoToMaterials={() => setTab('materials')} onGoTo={t => setTab(t as Tab)} />}
+        {tab === 'plan' && <PlanView projectId={projectId} userId={user.id} onGoTo={go} />}
+        {tab === 'progress' && <LearningProgress projectId={projectId} userId={user.id} onGoTo={go} />}
+        {tab === 'quiz' && <QuizMode projectId={projectId} userId={user.id} region={region} persona={persona} onGoToMaterials={() => setTab('materials')} onGoTo={go} />}
+        {tab === 'exam' && <ExamMode projectId={projectId} userId={user.id} region={region} persona={persona} onGoToMaterials={() => setTab('materials')} onGoTo={go} />}
         {tab === 'snap' && <SnapSolve projectId={projectId} region={region} />}
-        {tab === 'help' && <HelpTools projectId={projectId} userId={user.id} region={region} />}
         {tab === 'study' && <StudyTools projectId={projectId} userId={user.id} region={region} onGoToMaterials={() => setTab('materials')} />}
         {tab === 'flashcards' && <Flashcards projectId={projectId} userId={user.id} region={region} />}
+        {tab === 'group' && <GroupView projectId={projectId} userId={user.id} groupId={(project as any).group_id ?? null} onGroupChange={gid => setProject(p => (p ? ({ ...p, group_id: gid } as any) : p))} />}
         {tab === 'ask' && <AskAI projectId={projectId} userId={user.id} region={region} persona={persona} onGoToMaterials={() => setTab('materials')} />}
         {tab === 'research' && <ResearchLab projectId={projectId} userId={user.id} region={region} persona={persona} />}
       </main>
@@ -196,7 +201,7 @@ export default function ProjectPage() {
 
       {/* Phone: bottom bar */}
       <nav aria-label="Project sections" className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-rule bg-paper md:hidden">
-        <ul className="mx-auto grid max-w-3xl grid-cols-5">
+        <ul className="mx-auto grid max-w-3xl" style={{ gridTemplateColumns: `repeat(${PRIMARY.length + 1}, minmax(0, 1fr))` }}>
           {PRIMARY.map(id => {
             const t = L.find(x => x.id === id)!;
             const on = tab === id;

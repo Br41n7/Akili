@@ -93,7 +93,7 @@ export default function FiguresView({ projectId }: Props) {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="font-bold">Figures from your materials</h2>
-            <p className="text-sm text-muted">Pick a PDF, PowerPoint, Word file or photo. Akili finds its pictures and diagrams here on your device. You choose which to keep. They stay private to you.</p>
+            <p className="text-sm text-muted">Pick a PDF, PowerPoint, Word file or photo. Edvance finds its pictures and diagrams here on your device. You choose which to keep. They stay private to you.</p>
           </div>
           <span className="shrink-0 rounded-full border border-rule px-2 py-0.5 text-xs text-muted">{usage.used}/{usage.max}</span>
         </div>
@@ -124,7 +124,7 @@ export default function FiguresView({ projectId }: Props) {
       )}
 
       {saved.length === 0 && !cands.length ? (
-        <EmptyState title="No figures yet">Find figures in a textbook page, slide deck or photo, and Akili will explain them and quiz you on them.</EmptyState>
+        <EmptyState title="No figures yet">Find figures in a textbook page, slide deck or photo, and Edvance will explain them and quiz you on them.</EmptyState>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {saved.map(f => (

@@ -68,12 +68,12 @@ function SampleQuestion() {
 
 const STEPS = [
   { icon: FileUp, title: 'Add your notes', body: 'Name the project and the course. Upload a PDF or TXT now, or add materials later when you have them.' },
-  { icon: BookOpen, title: 'Study the course', body: 'Akili turns your materials into short lessons, with examples drawn from everyday life where you live.' },
+  { icon: BookOpen, title: 'Study the course', body: 'Edvance turns your materials into short lessons, with examples drawn from everyday life where you live.' },
   { icon: HelpCircle, title: 'Test yourself', body: 'Practice quizzes keep returning to what you get wrong. Mock exams are timed and marked at the end.' },
 ];
 
 const FEATURES = [
-  { icon: BookOpen, title: 'Lessons from your notes', body: 'Your materials are the syllabus. Akili does not invent course details your notes do not cover.' },
+  { icon: BookOpen, title: 'Lessons from your notes', body: 'Your materials are the syllabus. Edvance does not invent course details your notes do not cover.' },
   { icon: HelpCircle, title: 'Quizzes that adapt', body: 'Questions get harder where you are strong and come back where you slip.' },
   { icon: ShieldAlert, title: 'Timed mock exams', body: 'Sit a full paper under exam conditions, then see which concepts cost you marks.' },
   { icon: MessageSquare, title: 'Ask your notes', body: 'Ask a question and get an answer based on what you uploaded, in plain language.' },
@@ -104,14 +104,14 @@ export default function Home() {
     });
   }, [router]);
 
-  if (checking) return <PageSpinner label="Loading Akili" />;
+  if (checking) return <PageSpinner label="Loading Edvance" />;
 
   return (
     <div className="min-h-dvh bg-chalk">
       {/* Top bar */}
       <header className="pt-safe sticky top-0 z-40 border-b border-rule bg-chalk/95 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" aria-label="Akili home"><Wordmark /></Link>
+          <Link href="/" aria-label="Edvance home"><Wordmark /></Link>
           <nav aria-label="Account" className="flex items-center gap-1">
             <Link href="/auth/login" className={cn(buttonClasses('ghost', 'sm'))}>{t('common.signIn')}</Link>
             <Link href="/auth/signup" className={cn(buttonClasses('primary', 'sm'))}>Start free</Link>
@@ -127,7 +127,7 @@ export default function Home() {
               Study from your own notes, not someone else’s.
             </h1>
             <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted">
-              Add your PDFs and class notes. Akili builds lessons, quizzes and timed mock exams for your school exams (WAEC, A-Levels, IB, AP, SAT, KCSE and more) or your university course.
+              Add your PDFs and class notes. Edvance builds lessons, quizzes and timed mock exams for your school exams (WAEC, A-Levels, IB, AP, SAT, KCSE and more) or your university course.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Link href="/auth/signup" className={cn(buttonClasses('primary'), 'sm:px-7')}>
@@ -177,7 +177,7 @@ export default function Home() {
 
         {/* Two levels */}
         <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-6 sm:pb-20">
-          <SectionTitle sub="Akili adjusts the depth, wording and question style to your level.">Made for school and for campus</SectionTitle>
+          <SectionTitle sub="Edvance adjusts the depth, wording and question style to your level.">Made for school and for campus</SectionTitle>
           <div className="mt-8 grid gap-4 md:grid-cols-2">
             <div className="rounded-3xl bg-marker-wash p-6 sm:p-8">
               <School size={26} className="text-ink" aria-hidden="true" />
@@ -201,11 +201,11 @@ export default function Home() {
           <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-12 sm:px-6 md:flex-row md:items-center md:justify-between md:py-14">
             <div className="max-w-xl">
               <h2 className="text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">Bought a question bank on PastQ?</h2>
-              <p className="mt-2 text-base leading-relaxed text-white/85">Import it into Akili and get a course plus a breakdown of the topics that repeat most across the years.</p>
+              <p className="mt-2 text-base leading-relaxed text-white/85">Import it into Edvance and get a course plus a breakdown of the topics that repeat most across the years.</p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">
               <a href={PASTQ_URL} target="_blank" rel="noopener noreferrer" className={cn(buttonClasses('quiet'), 'border-transparent')}>Browse PastQ</a>
-              <Link href="/import" className={cn(buttonClasses('dark'))}>Import to Akili</Link>
+              <Link href="/import" className={cn(buttonClasses('dark'))}>Import to Edvance</Link>
             </div>
           </div>
         </section>
@@ -226,7 +226,7 @@ export default function Home() {
         <div className="pb-safe mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <Wordmark className="text-base" />
           <Link href="/faq" className="font-semibold text-biro">{t('faq.title')}</Link>
-          <p>© {new Date().getFullYear()} Akili. A study copilot for secondary school and university learners.</p>
+          <p>© {new Date().getFullYear()} Edvance. A study copilot for secondary school and university learners.</p>
         </div>
       </footer>
     </div>

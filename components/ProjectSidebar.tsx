@@ -16,7 +16,7 @@ const STORAGE_KEY = 'akili_sidebar_collapsed';
 
 /**
  * Desktop (lg+) collapsible project navigation. Ported from Academia AI's
- * ProjectLayout sidebar, restyled with Akili tokens. Tablet and phone keep
+ * ProjectLayout sidebar, restyled with Edvance tokens. Tablet and phone keep
  * the existing top tab row and bottom bar, so this renders nothing below lg.
  * The collapsed state is a per-viewer convenience: stored in localStorage
  * inside try/catch, and the sidebar works without it.
