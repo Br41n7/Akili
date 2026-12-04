@@ -1,13 +1,18 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Send, Trash2 } from 'lucide-react';
+import { Flag, Send, Trash2 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { supabase } from '@/lib/supabase';
 import { IconButton, TextArea } from '@/components/ui';
-import { MAX_MESSAGE } from '@/lib/groups';
+import { MAX_MESSAGE, REPORT_LABELS, REPORT_REASONS, type ReportReason } from '@/lib/groups';
+import { watchGroup } from '@/lib/group-live';
+import { READ_EVENT } from '@/lib/use-group-unread';
 import { cn } from '@/lib/utils';
 
 export interface GroupMessage { id: string; user_id: string; display_name: string; content: string; created_at: string; lesson_id?: string | null }
-const POLL_MS = 8000;
+const POLL_MS = 8000;          // while live messages are not connected
+const POLL_LIVE_MS = 30000;    // when they are: only to catch deletions and missed messages
+const MARK_DELAY_MS = 1200;
 
 export const timeLabel = (iso: string, now = Date.now()) => {
   const d = new Date(iso); if (Number.isNaN(+d)) return '';
@@ -18,14 +23,17 @@ export const timeLabel = (iso: string, now = Date.now()) => {
 
 /**
  * The group's discussion: the general thread (no lessonId) or the thread under one lesson.
- * Reads go straight to the database (members only, enforced by row security) and refresh every few seconds while the page is open.
- * Posting and deleting go through the server, which checks membership and limits.
+ * Reads go straight to the database (members only, enforced by row security). New messages arrive live through Realtime when it is
+ * connected; otherwise the thread refreshes every few seconds. Posting, deleting, reporting and "I have read this" go through the server.
+ * `ownerId` is the group's owner (their messages cannot be reported: nobody could review them).
  */
-export default function GroupChat({ groupId, userId, isOwner, lessonId, compact }: { groupId: string; userId: string; isOwner: boolean; lessonId?: string; compact?: boolean }) {
+export default function GroupChat({ groupId, userId, isOwner, ownerId, lessonId, compact }: { groupId: string; userId: string; isOwner: boolean; ownerId?: string; lessonId?: string; compact?: boolean }) {
   const [messages, setMessages] = useState<GroupMessage[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [text, setText] = useState(''); const [busy, setBusy] = useState(false); const [error, setError] = useState('');
   const bottom = useRef<HTMLDivElement>(null); const stick = useRef(true);
+  const [live, setLive] = useState(false); const [reporting, setReporting] = useState<string | null>(null);
+  const markTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -40,8 +48,36 @@ export default function GroupChat({ groupId, userId, isOwner, lessonId, compact 
   useEffect(() => { setMessages([]); setLoaded(false); void load(); }, [load]);
   useEffect(() => {
     const tick = () => { if (typeof document === 'undefined' || document.visibilityState !== 'hidden') void load(); };
-    const id = setInterval(tick, POLL_MS); return () => clearInterval(id);
-  }, [load]);
+    const id = setInterval(tick, live ? POLL_LIVE_MS : POLL_MS); return () => clearInterval(id);
+  }, [load, live]);
+  // Live messages. A message for another thread of this group is ignored here (it still counts toward the unread badge).
+  useEffect(() => watchGroup(groupId, {
+    onStatus: setLive,
+    onInsert: m => {
+      if ((lessonId ? m.lesson_id !== lessonId : !!m.lesson_id)) return;
+      setMessages(p => (p.some(x => x.id === m.id) ? p : [...p, m]));
+    },
+  }), [groupId, lessonId]);
+
+  // Tell the server this thread is read, only while the page is visible, and not more than once per new message.
+  const markRead = useCallback(() => {
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+    if (markTimer.current) clearTimeout(markTimer.current);
+    markTimer.current = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/groups/${groupId}/read`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lesson_id: lessonId || undefined }) });
+        if (res.ok) { window.dispatchEvent(new Event(READ_EVENT)); }
+      } catch { /* the next message or a revisit will try again */ }
+    }, MARK_DELAY_MS);
+  }, [groupId, lessonId]);
+  const newest = messages.length ? messages[messages.length - 1].id : '';
+  const lastMarkedFor = useRef('');
+  useEffect(() => { if (loaded && newest && newest !== lastMarkedFor.current) { lastMarkedFor.current = newest; markRead(); } }, [loaded, newest, markRead]);
+  useEffect(() => {
+    const onVisible = () => { if (document.visibilityState === 'visible') { void load(); if (newest) markRead(); } };
+    document.addEventListener('visibilitychange', onVisible); return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [load, markRead, newest]);
+  useEffect(() => () => { if (markTimer.current) clearTimeout(markTimer.current); }, []);
   useEffect(() => { if (stick.current) bottom.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' }); }, [messages]);
 
   const send = async () => {
@@ -53,6 +89,15 @@ export default function GroupChat({ groupId, userId, isOwner, lessonId, compact 
       if (!res.ok) throw new Error(j.error || 'The message could not be sent.');
       stick.current = true; setMessages(p => (p.some(m => m.id === j.message.id) ? p : [...p, j.message])); setText('');
     } catch (e: any) { setError(e?.message || 'The message could not be sent.'); } finally { setBusy(false); }
+  };
+  const report = async (id: string, reason: ReportReason) => {
+    setReporting(null);
+    try {
+      const res = await fetch(`/api/groups/${groupId}/reports`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message_id: id, reason }) });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j.error || 'The report could not be sent.');
+      toast.success(j.already ? 'You already reported this message.' : 'Reported. The person who started the group will review it.');
+    } catch (e: any) { toast.error(e?.message || 'The report could not be sent.'); }
   };
   const remove = async (id: string) => {
     const keep = messages; setMessages(p => p.filter(m => m.id !== id));
@@ -73,7 +118,13 @@ export default function GroupChat({ groupId, userId, isOwner, lessonId, compact 
               <div className="flex max-w-[92%] items-start gap-1">
                 <p className={cn('whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm', mine ? 'bg-biro-wash text-ink' : 'bg-chalk text-ink')}>{m.content}</p>
                 {(mine || isOwner) && <IconButton label="Delete message" onClick={() => remove(m.id)} className="h-9 w-9 shrink-0 text-muted"><Trash2 size={14} /></IconButton>}
+                {!mine && m.user_id !== ownerId && <IconButton label="Report message" onClick={() => setReporting(r => (r === m.id ? null : m.id))} aria-expanded={reporting === m.id} className="h-9 w-9 shrink-0 text-muted"><Flag size={14} /></IconButton>}
               </div>
+              {reporting === m.id && (
+                <div role="group" aria-label="Why are you reporting this?" className="mt-1 flex max-w-[92%] flex-wrap gap-1.5">
+                  {REPORT_REASONS.map(r => <button key={r} type="button" onClick={() => report(m.id, r)} className="min-h-9 rounded-full border border-rule bg-paper px-3 text-xs font-semibold hover:bg-chalk">{REPORT_LABELS[r]}</button>)}
+                </div>
+              )}
             </div>
           );
         })}

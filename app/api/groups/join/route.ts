@@ -19,6 +19,10 @@ export async function POST(req: NextRequest) {
   const { data: g } = await db.from('study_groups').select('*').eq('invite_code', code).maybeSingle();
   const group = g as any; if (!group || !group.invites_open) return none();
 
+  // Blocked people get the same answer as a wrong code, so nobody learns they were blocked or who blocked them.
+  const { data: ban } = await db.from('group_bans').select('user_id').eq('group_id', group.id).eq('user_id', user.id).maybeSingle();
+  if (ban) return none();
+
   const { data: ms } = await db.from('group_members').select('user_id, project_id').eq('group_id', group.id);
   const members = (ms as any[]) || [];
   const mine = members.find(m => m.user_id === user.id);

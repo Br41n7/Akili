@@ -30,6 +30,9 @@ import ProjectHome from '@/components/ProjectHome';
 import type { MessageKey } from '@/lib/i18n/messages';
 import GroupView from '@/components/GroupView';
 import { FEATURES, enabled, primaryIds, resolveTab, type FeatureId } from '@/lib/features';
+import NavBadge from '@/components/NavBadge';
+import { UnreadContext, useGroupUnread } from '@/lib/use-group-unread';
+import { groupsEnabled } from '@/lib/groups';
 
 type Tab = FeatureId;
 
@@ -108,6 +111,8 @@ export default function ProjectPage() {
   }, []);
 
   useEffect(() => { window.scrollTo({ top: 0 }); }, [tab]);
+  // Unread study-group messages (nothing when the project has no group or groups are switched off). Must stay above the early returns below.
+  const unread = useGroupUnread(groupsEnabled() ? ((project as any)?.group_id ?? null) : null, user?.id ?? null);
 
   if (status === 'loading') {
     return (
@@ -131,14 +136,18 @@ export default function ProjectPage() {
   const persona = profile?.persona || 'friendly';
   const isPrimary = PRIMARY.includes(tab);
   const L = TABS.map(t => ({ ...t, label: tr(`tab.${t.id}` as MessageKey) === `tab.${t.id}` ? t.label : tr(`tab.${t.id}` as MessageKey), desc: tr(`tabdesc.${t.id}` as MessageKey) === `tabdesc.${t.id}` ? t.desc : tr(`tabdesc.${t.id}` as MessageKey) }));
+  // A count per section (only 'group' has one today). Any section can get one by adding it here: the bars, sheet, sidebar and Home tiles all read it.
+  const badges: Partial<Record<FeatureId, number>> = unread.total > 0 ? { group: unread.total } : {};
+  const moreBadge = L.filter(t => !PRIMARY.includes(t.id)).reduce((n, t) => n + (badges[t.id] ?? 0), 0);
   const go = (id: string) => setTab(resolveTab(id) ?? 'home');
   const active = L.find(t => t.id === tab) ?? L[0];
   const chips = projectChips(project);
   const subject = projectSubject(project);
 
   return (
+    <UnreadContext.Provider value={unread}>
     <div className="flex min-h-dvh">
-      <ProjectSidebar items={L} active={tab} onSelect={go} projectName={project.name} />
+      <ProjectSidebar items={L.map(t => ({ ...t, badge: badges[t.id] }))} active={tab} onSelect={go} projectName={project.name} />
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
       <header className="pt-safe sticky top-0 z-40 border-b border-rule bg-paper">
         <div className="mx-auto flex h-14 max-w-3xl items-center gap-1 px-2">
@@ -163,7 +172,7 @@ export default function ProjectPage() {
               aria-current={tab === t.id ? 'page' : undefined}
               className={cn('flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold', tab === t.id ? 'bg-ink text-white' : 'text-ink hover:bg-ink/5')}
             >
-              <t.icon size={15} /> {t.label}
+              <t.icon size={15} /> {t.label} <NavBadge n={badges[t.id]} />
             </button>
           ))}
         </nav>
@@ -179,7 +188,7 @@ export default function ProjectPage() {
       </header>
 
       <main className="mx-auto w-full max-w-3xl flex-1 pb-28 md:pb-10">
-        {tab === 'home' && <ProjectHome projectId={projectId} userId={user.id} onGoTo={go} tools={Object.fromEntries(L.map(x => [x.id, { label: x.label, icon: x.icon, desc: x.desc }]))} />}
+        {tab === 'home' && <ProjectHome projectId={projectId} userId={user.id} onGoTo={go} tools={Object.fromEntries(L.map(x => [x.id, { label: x.label, icon: x.icon, desc: x.desc, badge: badges[x.id] }]))} />}
         {tab === 'materials' && <Materials projectId={projectId} userId={user.id} />}
         {tab === 'figures' && <FiguresView projectId={projectId} />}
         {tab === 'course' && <CourseView projectId={projectId} userId={user.id} region={region} persona={persona} userGroqKey={userGroqKey} onGoToMaterials={() => setTab('materials')} onGoTo={go} />}
@@ -208,8 +217,9 @@ export default function ProjectPage() {
             return (
               <li key={id}>
                 <button onClick={() => setTab(id)} aria-current={on ? 'page' : undefined} className="flex min-h-[58px] w-full flex-col items-center justify-center gap-0.5">
-                  <span className={cn('flex h-7 w-12 items-center justify-center rounded-full transition-colors', on && 'bg-marker')}>
+                  <span className={cn('relative flex h-7 w-12 items-center justify-center rounded-full transition-colors', on && 'bg-marker')}>
                     <t.icon size={20} strokeWidth={on ? 2.5 : 2} />
+                    <NavBadge n={badges[t.id]} className="absolute -right-0.5 -top-1" />
                   </span>
                   <span className={cn('text-[11px]', on ? 'font-bold text-ink' : 'font-medium text-muted')}>{t.label}</span>
                 </button>
@@ -218,8 +228,9 @@ export default function ProjectPage() {
           })}
           <li>
             <button onClick={() => setMoreOpen(true)} aria-haspopup="dialog" className="flex min-h-[58px] w-full flex-col items-center justify-center gap-0.5">
-              <span className={cn('flex h-7 w-12 items-center justify-center rounded-full', !isPrimary && 'bg-marker')}>
+              <span className={cn('relative flex h-7 w-12 items-center justify-center rounded-full', !isPrimary && 'bg-marker')}>
                 <MoreHorizontal size={20} strokeWidth={!isPrimary ? 2.5 : 2} />
+                <NavBadge n={moreBadge} className="absolute -right-0.5 -top-1" />
               </span>
               <span className={cn('text-[11px]', !isPrimary ? 'font-bold text-ink' : 'font-medium text-muted')}>{tr('common.more')}</span>
             </button>
@@ -239,10 +250,11 @@ export default function ProjectPage() {
                 <li key={t.id}>
                   <button onClick={() => { setTab(t.id); setMoreOpen(false); }} className="flex min-h-14 w-full items-center gap-3 rounded-xl px-2 text-left active:bg-chalk">
                     <span className={cn('flex h-10 w-10 items-center justify-center rounded-xl', tab === t.id ? 'bg-marker' : 'bg-chalk')}><t.icon size={19} /></span>
-                    <span>
+                    <span className="min-w-0 flex-1">
                       <span className="block text-[15px] font-semibold">{t.label}</span>
                       <span className="block text-xs text-muted">{t.desc}</span>
                     </span>
+                    <NavBadge n={badges[t.id]} />
                   </button>
                 </li>
               ))}
@@ -251,5 +263,6 @@ export default function ProjectPage() {
         </div>
       )}
     </div>
+    </UnreadContext.Provider>
   );
 }

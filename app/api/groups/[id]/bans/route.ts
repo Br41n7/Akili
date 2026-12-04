@@ -1,0 +1,15 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { fail, isUuid, membership, requireUser } from '@/lib/groups-server';
+
+export const dynamic = 'force-dynamic';
+
+/** Owner only: let a blocked person use the invite code again (?user=<id>). It does not add them back; they have to join again. */
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params; const a = await requireUser(); if ('refusal' in a) return a.refusal;
+  const target = new URL(req.url).searchParams.get('user');
+  if (!isUuid(id) || !isUuid(target)) return fail('Group not found.', 404);
+  const me = await membership(a.db, id, a.user.id); if (!me) return fail('Group not found.', 404);
+  if (me.role !== 'owner') return fail('Only the person who started the group can unblock people.', 403);
+  await a.db.from('group_bans').delete().eq('group_id', id).eq('user_id', target);
+  return NextResponse.json({ ok: true });
+}

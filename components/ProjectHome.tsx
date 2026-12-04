@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import NavBadge from '@/components/NavBadge';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
@@ -45,7 +46,7 @@ function useHomeData(projectId: string, userId: string) {
 /** The project's home: what to do next, then every feature as a tile, in four groups. */
 export default function ProjectHome({ projectId, userId, onGoTo, tools, groups = HOME_GROUPS }: {
   projectId: string; userId: string; onGoTo: (tab: string) => void; groups?: typeof HOME_GROUPS;
-  tools: Record<string, { label: string; icon: React.ComponentType<{ size?: number }>; desc: string }>;
+  tools: Record<string, { label: string; icon: React.ComponentType<{ size?: number }>; desc: string; badge?: number }>;
 }) {
   const { t } = useT();
   const data = useHomeData(projectId, userId);
@@ -74,7 +75,8 @@ export default function ProjectHome({ projectId, userId, onGoTo, tools, groups =
               const T = tools[id]; const Icon = T.icon; const st = tileStatus(id, data);
               const guideDesc = `guide.f.${id}` as MessageKey; const blurb = t(guideDesc) === guideDesc ? T.desc : t(guideDesc);
               return (
-                <button key={id} type="button" onClick={() => onGoTo(id)} className="flex min-h-[116px] flex-col items-start gap-1 rounded-2xl border border-rule bg-paper p-3 text-left active:bg-chalk">
+                <button key={id} type="button" onClick={() => onGoTo(id)} className="relative flex min-h-[116px] flex-col items-start gap-1 rounded-2xl border border-rule bg-paper p-3 text-left active:bg-chalk">
+                  <NavBadge n={T.badge} className="absolute right-3 top-3" />
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-biro-wash text-biro-dark"><Icon size={18} /></span>
                   <span className="text-sm font-bold leading-tight">{T.label}</span>
                   <span className="line-clamp-2 text-xs leading-snug text-muted">{blurb}</span>

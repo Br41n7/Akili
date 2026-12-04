@@ -431,7 +431,7 @@ export default function CourseView({ projectId, userId, region, persona, userGro
 
         <LessonAsk projectId={projectId} userId={userId} region={region} persona={persona} courseId={course?.id} lesson={{ id: active.id, title: active.title, content: active.content || '' }} />
 
-        {(project as any)?.group_id && <LessonDiscussion groupId={(project as any).group_id} userId={userId} isOwner={(project as any).user_id === userId} lessonId={active.id} lessonTitle={active.title} />}
+        {(project as any)?.group_id && <LessonDiscussion groupId={(project as any).group_id} userId={userId} lessonId={active.id} lessonTitle={active.title} />}
 
         <div className="space-y-2 pt-2">
           <Button block variant={isDone ? 'quiet' : 'primary'} disabled={isDone} onClick={() => markComplete(active.id)}>

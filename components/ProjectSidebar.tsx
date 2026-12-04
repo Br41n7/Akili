@@ -4,12 +4,15 @@ import Link from 'next/link';
 import { ArrowLeft, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { LogoMark } from '@/components/ui';
+import NavBadge from '@/components/NavBadge';
 
 export interface SidebarItem<T extends string> {
   id: T;
   label: string;
   icon: React.ComponentType<{ size?: number; strokeWidth?: number }>;
   desc?: string;
+  /** A count shown on the item (for example unread messages). Nothing is drawn for 0 or undefined. */
+  badge?: number;
 }
 
 const STORAGE_KEY = 'akili_sidebar_collapsed';
@@ -69,13 +72,14 @@ export default function ProjectSidebar<T extends string>({
               title={collapsed ? t.label : t.desc}
               className={cn(
                 'flex min-h-11 w-full items-center rounded-xl text-sm font-semibold transition-colors',
-                collapsed ? 'justify-center' : 'gap-3 px-3',
+                'relative', collapsed ? 'justify-center' : 'gap-3 px-3',
                 on ? 'bg-ink text-white' : 'text-ink hover:bg-ink/5',
               )}
             >
               <t.icon size={19} strokeWidth={on ? 2.5 : 2} />
               {!collapsed && <span className="truncate">{t.label}</span>}
-              {on && !collapsed && <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-marker" aria-hidden />}
+              {on && !collapsed && !t.badge && <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-marker" aria-hidden />}
+              <NavBadge n={t.badge} className={collapsed ? 'absolute right-1 top-1' : 'ml-auto'} />
             </button>
           );
         })}

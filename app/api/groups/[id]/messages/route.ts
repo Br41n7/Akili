@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { fail, isUuid, membership, parseJson, requireUser } from '@/lib/groups-server';
 import { MESSAGES_PER_MINUTE, cleanMessage } from '@/lib/groups';
+import { notifyGroup } from '@/lib/group-notify';
 
 export const dynamic = 'force-dynamic';
 type Ctx = { params: Promise<{ id: string }> };
@@ -22,6 +23,10 @@ export async function POST(req: NextRequest, { params }: Ctx) {
 
   const { data, error } = await db.from('group_messages').insert({ group_id: id, lesson_id: lesson, user_id: user.id, display_name: m.display_name, content }).select().single();
   if (error || !data) return fail('The message could not be sent. Please try again.', 500);
+  // Alert the others after the reply is sent, so posting is never slower because of push. Outside a request (tests) it just runs.
+  const { data: g } = await db.from('study_groups').select('name').eq('id', id).maybeSingle();
+  const alert = () => notifyGroup(db, { id, name: (g as any)?.name || 'Study group' }, { id: user.id, display_name: m.display_name }, lesson);
+  try { after(alert); } catch { await alert(); }
   return NextResponse.json({ message: data }, { status: 201 });
 }
 
