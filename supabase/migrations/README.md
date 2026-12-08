@@ -29,5 +29,6 @@ If the `public` schema was dropped on a live project (accounts still exist, but 
 | 0019_study_groups.sql | Study groups: groups, members, messages, copies of the project |
 | 0020_group_moderation.sql | Unread markers, push alerts, reports, blocking, live messages |
 | 0023_group_voice_and_seen.sql | Voice notes (`group-voice` bucket, audio columns) and the privacy-friendly `group_seen` receipt function. Run after 0019 and 0020 |
+| 0024_restore_public_grants.sql | Restores the standard `anon`/`authenticated`/`service_role` table grants after a public-schema rebuild. Run after 0023. Fixes `42501 permission denied for table ...` |
 
 `o.sql` was removed: every statement in it already exists in `0002_adaptive.sql`.

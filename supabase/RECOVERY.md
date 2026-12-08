@@ -44,9 +44,9 @@ each existing account.
 
 ### 2a. Run the schema files in order
 
-The fast path is `supabase/rebuild_all.sql`: it contains `0001` → `0020`, then `0023`, then the profile backfill,
-wrapped in one transaction. Paste that whole file into the SQL editor once. It was generated from the files below and
-should not be edited by hand; if you add newer migrations, regenerate it or run the files individually.
+The fast path is `supabase/rebuild_all.sql`: it contains `0001` → `0020`, then `0023`, then `0024`, then the profile
+backfill, wrapped in one transaction. Paste that whole file into the SQL editor once. It was generated from the files
+below and should not be edited by hand; if you add newer migrations, regenerate it or run the files individually.
 
 If you prefer to run them yourself, use the Supabase **SQL Editor** and run these files **one at a time**, in this
 exact order, from `supabase/migrations/`:
@@ -73,6 +73,7 @@ exact order, from `supabase/migrations/`:
 0019_study_groups.sql
 0020_group_moderation.sql
 0023_group_voice_and_seen.sql
+0024_restore_public_grants.sql
 ```
 
 Notes:
@@ -82,6 +83,8 @@ Notes:
 - Ignore the `storage` policy errors if they say a policy already exists; the storage-policy block in `0001` is now
   written to drop-then-create, so it is safe to re-run.
 - There is no `0021` or `0022` file in this repository.
+- If signed-in requests fail with `42501 permission denied for table ...`, the rebuild left the tables without the
+  standard Supabase grants. Run `0024_restore_public_grants.sql`; it restores them without bypassing RLS.
 - **Do not use `supabase db push` for this repair.** The `supabase_migrations.schema_migrations` history table may have
   survived and will make the CLI skip files whose tables no longer exist. Run the SQL manually.
 - If a file fails, stop and read the error. Do not keep going, and do not re-run `0001`.
