@@ -1,6 +1,13 @@
 -- 0020: study groups, part 2. Unread tracking, optional push alerts, reports and blocking, and live (real-time) messages.
 -- Safe to run more than once. Run after 0019. As in 0019, the browser may only READ; every write goes through /api/groups/*.
 
+-- This file extends the tables 0019 creates.
+DO $$ BEGIN
+  IF to_regclass('public.group_messages') IS NULL THEN
+    RAISE EXCEPTION 'group_messages is missing. Run 0019_study_groups.sql before 0020_group_moderation.sql.';
+  END IF;
+END $$;
+
 -- What each member has read, per thread ('' = the general discussion, otherwise the lesson id). Drives the unread badge.
 CREATE TABLE IF NOT EXISTS group_reads (
   group_id     UUID NOT NULL REFERENCES study_groups(id) ON DELETE CASCADE,

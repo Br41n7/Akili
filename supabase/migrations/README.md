@@ -2,6 +2,7 @@
 
 Apply in numeric order in the Supabase SQL editor (or `supabase db push`).
 Back up the database first. Files `0002` onward are written to be re-runnable.
+If a migration says `relation "profiles" does not exist`, the base schema has not been applied to that database. On a fresh project, start at `0001_schema.sql` and apply every file in order. On the project the app already uses, apply only the files that have not been run yet.
 
 | File | Purpose |
 | --- | --- |

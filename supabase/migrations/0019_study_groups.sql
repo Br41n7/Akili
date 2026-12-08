@@ -2,6 +2,13 @@
 -- Joining gives each classmate their OWN COPY of the project (materials and course), so quizzes, flashcards and progress stay private.
 -- The group adds a members list and a discussion (general, and under each lesson). Safe to run more than once. Run after 0018.
 
+-- The base schema creates the tables this file references. Fail with a useful message on an empty database.
+DO $$ BEGIN
+  IF to_regclass('public.profiles') IS NULL OR to_regclass('public.projects') IS NULL THEN
+    RAISE EXCEPTION 'profiles/projects are missing. Run 0001_schema.sql and the earlier migrations before 0019_study_groups.sql.';
+  END IF;
+END $$;
+
 CREATE TABLE IF NOT EXISTS study_groups (
   id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   owner_id     UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
