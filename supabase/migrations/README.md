@@ -4,6 +4,8 @@ Apply in numeric order in the Supabase SQL editor (or `supabase db push`).
 Back up the database first. `0001_schema.sql` is **first-run only**; its storage-policy section at the bottom is safe to re-run. Files `0002` onward are written to be re-runnable.
 If a migration says `relation "profiles" does not exist`, the base schema has not been applied to that database. On a fresh project, start at `0001_schema.sql` and apply every file in order. On the project the app already uses, apply only the files that have not been run yet.
 
+If the `public` schema was dropped on a live project (accounts still exist, but `profiles`, `projects`, etc. are gone), follow [`../RECOVERY.md`](../RECOVERY.md) instead of guessing.
+
 | File | Purpose |
 | --- | --- |
 | 0001_schema.sql | Base schema (formerly `supabase-schema.sql`) |
@@ -26,8 +28,6 @@ If a migration says `relation "profiles" does not exist`, the base schema has no
 | 0018_chat_history.sql | Per-project Ask AI history |
 | 0019_study_groups.sql | Study groups: groups, members, messages, copies of the project |
 | 0020_group_moderation.sql | Unread markers, push alerts, reports, blocking, live messages |
-| 0021_figure_parts.sql | Labelled parts of figures |
-| 0022_lesson_scripts.sql | Lesson listening scripts |
-| 0023_group_voice_and_seen.sql | Voice notes (`group-voice` bucket, audio columns) and the privacy-friendly `group_seen` receipt function. Run after 0019, 0020 and 0022 |
+| 0023_group_voice_and_seen.sql | Voice notes (`group-voice` bucket, audio columns) and the privacy-friendly `group_seen` receipt function. Run after 0019 and 0020 |
 
 `o.sql` was removed: every statement in it already exists in `0002_adaptive.sql`.

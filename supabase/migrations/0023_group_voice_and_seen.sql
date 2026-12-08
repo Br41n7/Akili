@@ -1,5 +1,5 @@
 -- 0023: study groups, part 3. Seen receipts (read cursors) and voice notes.
--- Safe to run more than once. Run after 0019, 0020 and 0022.
+-- Safe to run more than once. Run after 0019 and 0020.
 -- As in 0019/0020, the browser may only READ group rows; every write still goes through /api/groups/*.
 
 -- These columns extend the table created by 0019. Fail with a useful message (instead of "relation does not
