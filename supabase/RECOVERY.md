@@ -44,8 +44,12 @@ each existing account.
 
 ### 2a. Run the schema files in order
 
-In the Supabase **SQL Editor**, run these files **one at a time**, in this exact order, from
-`supabase/migrations/`:
+The fast path is `supabase/rebuild_all.sql`: it contains `0001` → `0020`, then `0023`, then the profile backfill,
+wrapped in one transaction. Paste that whole file into the SQL editor once. It was generated from the files below and
+should not be edited by hand; if you add newer migrations, regenerate it or run the files individually.
+
+If you prefer to run them yourself, use the Supabase **SQL Editor** and run these files **one at a time**, in this
+exact order, from `supabase/migrations/`:
 
 ```text
 0001_schema.sql      ← run ONCE, on the empty public schema
@@ -73,6 +77,8 @@ In the Supabase **SQL Editor**, run these files **one at a time**, in this exact
 
 Notes:
 
+- `rebuild_all.sql` also runs the profile backfill at the end, so you do not need to run `backfill_profiles.sql`
+  separately.
 - Ignore the `storage` policy errors if they say a policy already exists; the storage-policy block in `0001` is now
   written to drop-then-create, so it is safe to re-run.
 - There is no `0021` or `0022` file in this repository.
