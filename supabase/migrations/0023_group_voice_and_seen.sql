@@ -1,19 +1,27 @@
 -- 0023: study groups, part 3. Seen receipts (read cursors) and voice notes.
--- Safe to run more than once. Run after 0022.
+-- Safe to run more than once. Run after 0019, 0020 and 0022.
 -- As in 0019/0020, the browser may only READ group rows; every write still goes through /api/groups/*.
+
+-- These columns extend the table created by 0019. Fail with a useful message (instead of "relation does not
+-- exist") if the group migrations have not been applied to THIS database yet.
+DO $$ BEGIN
+  IF to_regclass('public.group_messages') IS NULL THEN
+    RAISE EXCEPTION 'group_messages is missing. Run 0019_study_groups.sql, then 0020_group_moderation.sql, then this file.';
+  END IF;
+END $$;
 
 -- ── Voice notes ─────────────────────────────────────────────────────────────
 -- A message is either text (the original kind) or a recorded voice note. For a voice note the audio lives in the
 -- private group-voice bucket and content holds a short label ("Voice note") so existing reports/snapshots stay valid.
-ALTER TABLE group_messages ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'text';
-ALTER TABLE group_messages ADD COLUMN IF NOT EXISTS audio_path TEXT;
-ALTER TABLE group_messages ADD COLUMN IF NOT EXISTS audio_duration_ms INTEGER;
-ALTER TABLE group_messages ADD COLUMN IF NOT EXISTS audio_mime TEXT;
-ALTER TABLE group_messages ADD COLUMN IF NOT EXISTS audio_size INTEGER;
+ALTER TABLE public.group_messages ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'text';
+ALTER TABLE public.group_messages ADD COLUMN IF NOT EXISTS audio_path TEXT;
+ALTER TABLE public.group_messages ADD COLUMN IF NOT EXISTS audio_duration_ms INTEGER;
+ALTER TABLE public.group_messages ADD COLUMN IF NOT EXISTS audio_mime TEXT;
+ALTER TABLE public.group_messages ADD COLUMN IF NOT EXISTS audio_size INTEGER;
 
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'group_messages_kind_check' AND conrelid = 'group_messages'::regclass) THEN
-    ALTER TABLE group_messages ADD CONSTRAINT group_messages_kind_check CHECK (kind IN ('text', 'voice'));
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'group_messages_kind_check' AND conrelid = 'public.group_messages'::regclass) THEN
+    ALTER TABLE public.group_messages ADD CONSTRAINT group_messages_kind_check CHECK (kind IN ('text', 'voice'));
   END IF;
 END $$;
 

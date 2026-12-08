@@ -27,6 +27,6 @@ Back up the database first. Files `0002` onward are written to be re-runnable.
 | 0020_group_moderation.sql | Unread markers, push alerts, reports, blocking, live messages |
 | 0021_figure_parts.sql | Labelled parts of figures |
 | 0022_lesson_scripts.sql | Lesson listening scripts |
-| 0023_group_voice_and_seen.sql | Voice notes (`group-voice` bucket, audio columns) and the privacy-friendly `group_seen` receipt function |
+| 0023_group_voice_and_seen.sql | Voice notes (`group-voice` bucket, audio columns) and the privacy-friendly `group_seen` receipt function. Run after 0019, 0020 and 0022 |
 
 `o.sql` was removed: every statement in it already exists in `0002_adaptive.sql`.

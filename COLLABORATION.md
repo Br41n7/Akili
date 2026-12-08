@@ -45,7 +45,9 @@ In 4y the lesson discussion decided "owner" by asking whether the project belong
 
 ## 4aa: seen receipts, unread divider and voice notes
 
-**Run `supabase/migrations/0023_group_voice_and_seen.sql` after 0022.** It is safe to run twice. It adds the voice columns and the private `group-voice` bucket, plus one read-only function. As before, the browser still cannot write any group row directly.
+**Run `supabase/migrations/0023_group_voice_and_seen.sql` after 0019, 0020 and 0022.** It is safe to run twice. It adds the voice columns and the private `group-voice` bucket, plus one read-only function. As before, the browser still cannot write any group row directly.
+
+If running 0023 says `relation "group_messages" does not exist`, the earlier group migrations have not been applied to **that** database (usually a different Supabase project or a fresh one). Run `0019_study_groups.sql`, then `0020_group_moderation.sql`, then `0023` in the same project. 0023 only adds columns to the table 0019 creates.
 
 ### Seen receipts
 Under your own messages the chat shows **Sent**, **Seen by N**, or **Seen by everyone**. "Seen" means another member's read marker for that thread is at or past the message time. It refreshes with the normal poll (every 8 s, or 30 s while live messages are connected), so it is not instant.
