@@ -112,3 +112,74 @@ export function pushRecipients(
 export function pushText(groupName: string, senderName: string, inLesson: boolean): { title: string; body: string } {
   return { title: groupName, body: `${senderName} wrote ${inLesson ? 'under a lesson' : 'in the group'}. Open Edvance to read it.` };
 }
+
+// ---- Part 3: seen receipts, unread divider and voice notes ----
+
+/** How long a voice note can be, and how many bytes the server accepts (under Vercel's 4.5 MB request limit). */
+export const MAX_VOICE_MS = 120_000;
+export const MAX_VOICE_BYTES = 3 * 1024 * 1024;
+export const VOICE_LABEL = 'Voice note';
+/** Audio containers browsers actually produce. `audio/webm` and `audio/ogg` usually carry Opus; Safari uses MP4/AAC. */
+export const VOICE_MIME_TYPES = ['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', 'audio/aac'] as const;
+export type VoiceMime = (typeof VOICE_MIME_TYPES)[number];
+/** Most preferred first. pickRecorderMime() asks the browser which of these it can record. */
+export const RECORDER_MIME_PREFERENCE = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/ogg', 'audio/mp4'] as const;
+
+const mimeBase = (mime: unknown): string => String(mime ?? '').split(';')[0].trim().toLowerCase();
+export const isVoiceMime = (mime: unknown): boolean => (VOICE_MIME_TYPES as readonly string[]).includes(mimeBase(mime));
+/** File extension for a recording, derived from the type the browser reports. */
+export function audioExtension(mime: unknown): string {
+  switch (mimeBase(mime)) {
+    case 'audio/mp4': return 'm4a';
+    case 'audio/mpeg': return 'mp3';
+    case 'audio/aac': return 'aac';
+    case 'audio/ogg': return 'ogg';
+    default: return 'webm';
+  }
+}
+/** The first recording type this browser supports, or '' to let MediaRecorder choose its default. */
+export function pickRecorderMime(supported: (type: string) => boolean): string {
+  for (const type of RECORDER_MIME_PREFERENCE) {
+    try { if (supported(type)) return type; } catch { /* a browser that throws is simply not a candidate */ }
+  }
+  return '';
+}
+/** "0:07", "1:42". Used for the recording timer and every player. */
+export function formatDuration(ms: unknown): string {
+  const total = Math.max(0, Math.round((Number(ms) || 0) / 1000));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}
+/** What is wrong with an uploaded recording, or null when it is acceptable. Pure so the route and tests agree. */
+export function voiceProblem(input: { mime?: unknown; size?: unknown; duration_ms?: unknown }): string | null {
+  if (!isVoiceMime(input.mime)) return 'That audio format is not supported.';
+  const size = Number(input.size);
+  if (!Number.isFinite(size) || size <= 0) return 'Record a voice note first.';
+  if (size > MAX_VOICE_BYTES) return 'That voice note is over 3 MB. Record a shorter one.';
+  const duration = Number(input.duration_ms);
+  if (!Number.isFinite(duration) || duration <= 0) return 'That recording was too short.';
+  if (duration > MAX_VOICE_MS) return 'Voice notes can be up to 2 minutes.';
+  return null;
+}
+/** How many other members have read up to (or past) this message. Cursors are the timestamps from group_seen(). */
+export function seenCount(cursors: unknown[], createdAt: string): number {
+  const at = Date.parse(createdAt);
+  if (!Number.isFinite(at)) return 0;
+  let count = 0;
+  for (const cursor of cursors) {
+    const read = Date.parse(String(cursor));
+    if (Number.isFinite(read) && read >= at) count++;
+  }
+  return count;
+}
+/** "Sent", "Seen by 2", or "Seen by everyone" when every other member has read it. */
+export function seenLabel(count: number, others: number): string {
+  if (!count) return 'Sent';
+  return others > 0 && count >= others ? 'Seen by everyone' : `Seen by ${count}`;
+}
+/** Index of the first message from someone else newer than the saved read marker, or -1. */
+export function firstUnreadIndex(messages: { user_id: string; created_at: string }[], me: string, since: string | null | undefined): number {
+  if (!since) return -1;
+  const at = Date.parse(since);
+  if (!Number.isFinite(at)) return -1;
+  return messages.findIndex(m => m.user_id !== me && Date.parse(m.created_at) > at);
+}

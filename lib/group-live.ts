@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase';
 
-export interface LiveMessage { id: string; group_id: string; user_id: string; display_name: string; content: string; created_at: string; lesson_id?: string | null }
+export interface LiveMessage { id: string; group_id: string; user_id: string; display_name: string; content: string; created_at: string; lesson_id?: string | null; kind?: 'text' | 'voice'; audio_path?: string | null; audio_duration_ms?: number | null; audio_mime?: string | null }
 
 /**
  * Live messages through Supabase Realtime. Members only: Realtime applies the same read rule as the table, so a person

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fail, isUuid, membership, parseJson, requireUser } from '@/lib/groups-server';
-import { REPORTS_PER_HOUR, cleanReason } from '@/lib/groups';
+import { REPORTS_PER_HOUR, VOICE_LABEL, cleanReason } from '@/lib/groups';
+import { removeVoiceObjects, voicePathForMessage, voicePathsForUser } from '@/lib/group-voice';
 
 export const dynamic = 'force-dynamic';
 type Ctx = { params: Promise<{ id: string }> };
@@ -14,7 +15,7 @@ export async function POST(req: NextRequest, { params }: Ctx) {
   const body = await parseJson(req);
   if (!isUuid(body?.message_id)) return fail('Message not found.', 404);
 
-  const { data: msg } = await db.from('group_messages').select('id, user_id, display_name, content').eq('id', body.message_id).eq('group_id', id).maybeSingle();
+  const { data: msg } = await db.from('group_messages').select('*').eq('id', body.message_id).eq('group_id', id).maybeSingle();
   const m = msg as any; if (!m) return fail('Message not found.', 404);
   if (m.user_id === user.id) return fail('That is your own message. You can delete it instead.', 400);
   const { data: g } = await db.from('study_groups').select('owner_id').eq('id', id).maybeSingle();
@@ -26,7 +27,7 @@ export async function POST(req: NextRequest, { params }: Ctx) {
   const { count } = await db.from('group_reports').select('id', { count: 'exact', head: true }).eq('reporter_id', user.id).gte('created_at', since);
   if ((count ?? 0) >= REPORTS_PER_HOUR) return fail('You have sent a lot of reports. Please wait a while.', 429);
 
-  const { error } = await db.from('group_reports').insert({ group_id: id, message_id: m.id, reporter_id: user.id, reported_user_id: m.user_id, reported_name: m.display_name, snapshot: String(m.content).slice(0, 2000), reason: cleanReason(body?.reason) });
+  const { error } = await db.from('group_reports').insert({ group_id: id, message_id: m.id, reporter_id: user.id, reported_user_id: m.user_id, reported_name: m.display_name, snapshot: m.kind === 'voice' ? VOICE_LABEL : String(m.content).slice(0, 2000), reason: cleanReason(body?.reason) });
   if (error) return fail('The report could not be sent. Please try again.', 500);
   return NextResponse.json({ ok: true }, { status: 201 });
 }
@@ -48,6 +49,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   if (action === 'block') {
     if (rep.reported_user_id === user.id) return fail('You cannot block yourself.', 400);
     const them = await membership(db, id, rep.reported_user_id);
+    const voice = await voicePathsForUser(db, id, rep.reported_user_id);
     await db.from('group_bans').upsert({ group_id: id, user_id: rep.reported_user_id, display_name: rep.reported_name }, { onConflict: 'group_id,user_id' });
     if (them) {
       await db.from('group_members').delete().eq('group_id', id).eq('user_id', rep.reported_user_id);
@@ -55,11 +57,14 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
     }
     await db.from('group_messages').delete().eq('group_id', id).eq('user_id', rep.reported_user_id);
     await db.from('group_reports').update({ status: 'resolved' }).eq('group_id', id).eq('reported_user_id', rep.reported_user_id);
+    await removeVoiceObjects(voice);
   } else if (action === 'delete') {
     // Resolve every report on this message first: deleting it detaches them from it.
     if (rep.message_id) {
+      const voice = await voicePathForMessage(db, id, rep.message_id);
       await db.from('group_reports').update({ status: 'resolved' }).eq('group_id', id).eq('message_id', rep.message_id);
       await db.from('group_messages').delete().eq('id', rep.message_id).eq('group_id', id);
+      await removeVoiceObjects([voice]);
     } else await db.from('group_reports').update({ status: 'resolved' }).eq('id', rid).eq('group_id', id);
   } else {
     await db.from('group_reports').update({ status: 'resolved' }).eq('id', rid).eq('group_id', id);

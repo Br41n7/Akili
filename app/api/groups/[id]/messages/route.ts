@@ -2,6 +2,7 @@ import { NextRequest, NextResponse, after } from 'next/server';
 import { fail, isUuid, membership, parseJson, requireUser } from '@/lib/groups-server';
 import { MESSAGES_PER_MINUTE, cleanMessage } from '@/lib/groups';
 import { notifyGroup } from '@/lib/group-notify';
+import { removeVoiceObjects } from '@/lib/group-voice';
 
 export const dynamic = 'force-dynamic';
 type Ctx = { params: Promise<{ id: string }> };
@@ -36,9 +37,10 @@ export async function DELETE(req: NextRequest, { params }: Ctx) {
   const mid = new URL(req.url).searchParams.get('mid');
   if (!isUuid(id) || !isUuid(mid)) return fail('Message not found.', 404);
   const m = await membership(a.db, id, a.user.id); if (!m) return fail('Group not found.', 404);
-  const { data: msg } = await a.db.from('group_messages').select('id, user_id').eq('id', mid).eq('group_id', id).maybeSingle();
+  const { data: msg } = await a.db.from('group_messages').select('*').eq('id', mid).eq('group_id', id).maybeSingle();
   if (!msg) return fail('Message not found.', 404);
   if ((msg as any).user_id !== a.user.id && m.role !== 'owner') return fail('You can only delete your own messages.', 403);
   await a.db.from('group_messages').delete().eq('id', mid).eq('group_id', id);
+  await removeVoiceObjects([(msg as any).audio_path]);
   return NextResponse.json({ ok: true });
 }

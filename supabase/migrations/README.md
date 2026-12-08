@@ -22,5 +22,11 @@ Back up the database first. Files `0002` onward are written to be re-runnable.
 | 0015_figures.sql | Figures from your own materials: table, private `figures` bucket, `max_figures` plan limit |
 | 0016_large_uploads.sql | Temporary private bucket for files over 4 MB, plus the `max_file_mb` plan limit |
 | 0017_whole_material_courses.sql | Raises the course reading bound (Free 400k, Pro 1M characters) |
+| 0018_chat_history.sql | Per-project Ask AI history |
+| 0019_study_groups.sql | Study groups: groups, members, messages, copies of the project |
+| 0020_group_moderation.sql | Unread markers, push alerts, reports, blocking, live messages |
+| 0021_figure_parts.sql | Labelled parts of figures |
+| 0022_lesson_scripts.sql | Lesson listening scripts |
+| 0023_group_voice_and_seen.sql | Voice notes (`group-voice` bucket, audio columns) and the privacy-friendly `group_seen` receipt function |
 
 `o.sql` was removed: every statement in it already exists in `0002_adaptive.sql`.
