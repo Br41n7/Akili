@@ -2,6 +2,8 @@
 -- SHARED SCHEMA — Powers both PastQ and Akili
 -- Run this in Supabase SQL Editor (Dashboard → SQL Editor → New Query)
 -- ═══════════════════════════════════════════════════════════════
+-- FIRST-RUN ONLY. This file uses plain CREATE TABLE, so running it again on a database that already
+-- has these tables fails. The storage-policy section at the very bottom is safe to re-run.
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
@@ -467,25 +469,28 @@ CREATE OR REPLACE TRIGGER on_purchase_success
 -- 2. "akili-documents" (private) — student uploaded study materials
 -- 3. "thumbnails" (public) — bank preview images
 
--- Storage policies (run in SQL Editor):
+-- Storage policies (run in SQL Editor). Safe to re-run: each policy is dropped first.
 INSERT INTO storage.buckets (id, name, public) VALUES
   ('question-banks', 'question-banks', false),
   ('akili-documents', 'akili-documents', false),
   ('thumbnails', 'thumbnails', true)
 ON CONFLICT (id) DO NOTHING;
 
+DROP POLICY IF EXISTS "vendors_upload_banks" ON storage.objects;
 CREATE POLICY "vendors_upload_banks" ON storage.objects
   FOR INSERT WITH CHECK (
     bucket_id = 'question-banks'
     AND auth.uid()::text = (storage.foldername(name))[1]
   );
 
+DROP POLICY IF EXISTS "vendors_read_banks" ON storage.objects;
 CREATE POLICY "vendors_read_banks" ON storage.objects
   FOR SELECT USING (
     bucket_id = 'question-banks'
     AND auth.uid()::text = (storage.foldername(name))[1]
   );
 
+DROP POLICY IF EXISTS "students_read_purchased" ON storage.objects;
 CREATE POLICY "students_read_purchased" ON storage.objects
   FOR SELECT USING (
     bucket_id = 'question-banks'
@@ -498,15 +503,18 @@ CREATE POLICY "students_read_purchased" ON storage.objects
     )
   );
 
+DROP POLICY IF EXISTS "akili_docs_own" ON storage.objects;
 CREATE POLICY "akili_docs_own" ON storage.objects
   FOR ALL USING (
     bucket_id = 'akili-documents'
     AND auth.uid()::text = (storage.foldername(name))[1]
   );
 
+DROP POLICY IF EXISTS "thumbnails_public_read" ON storage.objects;
 CREATE POLICY "thumbnails_public_read" ON storage.objects
   FOR SELECT USING (bucket_id = 'thumbnails');
 
+DROP POLICY IF EXISTS "vendors_upload_thumbnails" ON storage.objects;
 CREATE POLICY "vendors_upload_thumbnails" ON storage.objects
   FOR INSERT WITH CHECK (
     bucket_id = 'thumbnails'
